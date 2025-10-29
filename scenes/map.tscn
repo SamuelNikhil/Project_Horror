@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3 uid="uid://bsdmbikqxvw6p"]
+
+[ext_resource type="PackedScene" uid="uid://d1topvmuy68hg" path="res://assets/FarmHouse/scene.gltf" id="1_4xfga"]
+[ext_resource type="ArrayMesh" uid="uid://8vbhv2kn5e36" path="res://assets/FarmHouse/Untitled.obj" id="2_paxxb"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paxxb"]
+albedo_color = Color(1, 0.6366194, 0.41453406, 0.4862745)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_gldc4"]
+material = SubResource("StandardMaterial3D_paxxb")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_paxxb"]
+data = PackedVector3Array(1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0, -1, 1, 0, -1)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_0cso3"]
+data = PackedVector3Array(1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0, -1, 1, 0, -1)
+
+[node name="Map" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(79.8392, 0, 0, 0, 1.846, 0, 0, 0, 82.48269, -9.191177, 0, 0)
+mesh = SubResource("PlaneMesh_gldc4")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Floor"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/StaticBody3D"]
+shape = SubResource("ConcavePolygonShape3D_paxxb")
+
+[node name="StaticBody3D3" type="StaticBody3D" parent="Floor"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/StaticBody3D3"]
+shape = SubResource("ConcavePolygonShape3D_0cso3")
+
+[node name="Sketchfab_Scene" parent="." instance=ExtResource("1_4xfga")]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+visible = false
+mesh = ExtResource("2_paxxb")
