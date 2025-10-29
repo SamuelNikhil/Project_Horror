@@ -9,7 +9,7 @@
 [node name="GameScene" type="Node3D"]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -0.954376, 0.2986077, 0, -0.2986077, -0.954376, 0, 16.170692, 2.9194212)
+transform = Transform3D(-0.00762698, -0.29859903, -0.9543482, 0, -0.954376, 0.2986077, -0.9999709, 0.002277475, 0.0072790068, -38.51558, 16.170692, 2.9194212)
 light_color = Color(0.9870705, 0.40649635, 0, 1)
 light_energy = 8.633
 light_indirect_energy = 1.185
