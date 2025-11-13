@@ -1,0 +1,126 @@
+[gd_scene load_steps=8 format=3 uid="uid://dj6r3fueoqvqo"]
+
+[ext_resource type="PackedScene" uid="uid://ejda6xf7od1n" path="res://scenes/protagonist.tscn" id="2_onqr8"]
+[ext_resource type="PackedScene" uid="uid://bsdmbikqxvw6p" path="res://scenes/map.tscn" id="2_ycayy"]
+[ext_resource type="Texture2D" uid="uid://caimyiupbohnr" path="res://assets/TouchControls/bg_circle.png" id="3_bw6k5"]
+[ext_resource type="Script" uid="uid://dlld6sqx7mf1k" path="res://scripts/mobileInputs.gd" id="3_y3j0m"]
+[ext_resource type="Texture2D" uid="uid://cswkqxvl0i8ne" path="res://assets/TouchControls/thumb.png" id="4_y3j0m"]
+[ext_resource type="PackedScene" uid="uid://tsty8i6yiy8n" path="res://scenes/options_menu.tscn" id="5_j1n20"]
+[ext_resource type="Script" uid="uid://dqxiuiaeqm3k1" path="res://scripts/game_ui.gd" id="6_xui8g"]
+
+[node name="GameScene" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.004440273, -0.94980335, -0.31281617, 0.0062011927, -0.3128394, 0.9497858, -0.9999709, 0.002277475, 0.0072790063, -50.0121, 4.651596, -41.083145)
+light_color = Color(0.51718444, 0.5171845, 0.51718444, 1)
+light_energy = 1.018
+light_indirect_energy = 1.527
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 1
+shadow_enabled = true
+directional_shadow_fade_start = 0.452
+directional_shadow_max_distance = 5.8
+
+[node name="Map" parent="." instance=ExtResource("2_ycayy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.034467, 0, 0)
+
+[node name="Protagonist" parent="." instance=ExtResource("2_onqr8")]
+transform = Transform3D(-0.92986, 0, -0.36791357, 0, 1, 0, 0.36791357, 0, -0.92986, -48.327526, 0, 0)
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("6_xui8g")
+
+[node name="OptionsMenu" parent="Control" instance=ExtResource("5_j1n20")]
+visible = false
+layout_mode = 1
+
+[node name="MobileUI" type="CanvasLayer" parent="Control"]
+follow_viewport_enabled = true
+script = ExtResource("3_y3j0m")
+
+[node name="JoypadBg" type="TextureRect" parent="Control/MobileUI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 106.0
+offset_top = -294.0
+offset_right = 291.0
+offset_bottom = -109.0
+grow_vertical = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+texture = ExtResource("3_bw6k5")
+expand_mode = 2
+stretch_mode = 4
+metadata/_edit_use_anchors_ = true
+
+[node name="JoypadThumb" type="TextureRect" parent="Control/MobileUI/JoypadBg"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -47.0
+offset_top = -28.0
+offset_right = 46.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+texture = ExtResource("4_y3j0m")
+expand_mode = 2
+stretch_mode = 3
+
+[node name="SprintIcon" type="NinePatchRect" parent="Control/MobileUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+
+[node name="SprintButton" type="Button" parent="Control/MobileUI/SprintIcon"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -331.0
+offset_top = -211.0
+offset_right = -256.0
+offset_bottom = -136.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="touchArea" type="ColorRect" parent="Control/MobileUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.820019, 2.2008052, -0.40148604)
+light_color = Color(0.73608154, 0.5204629, 9.62615e-07, 1)
+light_bake_mode = 0
+distance_fade_enabled = true
+distance_fade_shadow = 1167.09
+distance_fade_length = 908.05
+omni_range = 990.702
+omni_attenuation = 0.575
+
+[node name="OptionsMenu" parent="." instance=ExtResource("5_j1n20")]
+
+[connection signal="mouse_entered" from="Control/MobileUI/JoypadBg/JoypadThumb" to="Control/MobileUI" method="_on_joypad_thumb_mouse_entered"]

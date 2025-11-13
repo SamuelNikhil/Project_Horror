@@ -23,6 +23,12 @@ extends CharacterBody3D
 @export var camera_sway_amount: float = 0.02  # Slight camera sway
 @export var camera_tilt_amount: float = 0.05  # Camera tilt when strafing
 
+# Grab System Settings
+@export_category("Grab System")
+@export var grab_ray_distance: float = 3.0  # How far to detect grabbable objects
+@export var grab_smooth_speed: float = 12.0  # How smoothly grabbed objects follow
+@export var throw_force: float = 5.0  # Force when throwing objects
+
 # Animation
 @export_category("Animation")
 @export var animation_player_path: NodePath = NodePath("Model/AnimationPlayer")
@@ -30,7 +36,15 @@ extends CharacterBody3D
 
 # Nodes
 @onready var camera: Camera3D = $Camera3D
+@onready var ray_target: RayCast3D = $Camera3D/RayTarget
+@onready var grab_target: Node3D = $Camera3D/GrabTarget
+@onready var phone_target: Node3D = $Camera3D/PhoneTarget
 @onready var mobile_input = get_tree().root.get_node("GameScene/Control/MobileUI") if get_tree().root.has_node("GameScene/Control/MobileUI") else null
+@onready var take_drop_label: Label = get_tree().root.get_node_or_null("GameScene/Control/Take_Drop")
+@onready var nokia_phone: Node3D = get_tree().root.get_node_or_null("GameScene/Nokia_N95")
+@onready var task_manager: Node = get_tree().root.get_node_or_null("GameScene/TaskManager")
+@onready var walk_sound: AudioStreamPlayer3D = $Walk
+@onready var run_sound: AudioStreamPlayer3D = $Run
 
 # Mobile input
 var mobile_direction: Vector2 = Vector2.ZERO
@@ -52,20 +66,58 @@ var is_crouching: bool = false
 # Camera position from scene
 var camera_base_position: Vector3 = Vector3.ZERO
 
+# Grab system variables
+var grabbed_object: GrabbableObject = null
+var hovered_object: GrabbableObject = null
+var is_holding_object: bool = false
+var can_grab: bool = false  # Controls whether raycast interaction is enabled
+
+var is_mobile_platform: bool = OS.has_feature("mobile")
+var mobile_interact_requested: bool = false
+
+# Phone system
+var is_holding_phone: bool = false
+var phone_close_timer: Timer
+
+# Input control
+var inputs_disabled: bool = false
+
+# Mobile tap detection for grab system
+var mobile_tap_time: float = 0.0
+var mobile_tap_count: int = 0
+var mobile_double_tap_threshold: float = 0.3  # Time window for double tap
+var mobile_touch_start_pos: Vector2 = Vector2.ZERO
+var mobile_touch_moved: bool = false
+var mobile_drag_threshold: float = 20.0  # Pixels moved to consider it a drag
+
 # Animation states
 enum MovementState { IDLE, WALKING, SPRINTING, CROUCHING}
 var current_state: MovementState = MovementState.IDLE
 
 func _ready():
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if OS.get_name() == "Android":
+		Engine.max_fps = 60
+	if is_mobile_platform:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	
+	# Set up phone auto-close timer
+	phone_close_timer = Timer.new()
+	phone_close_timer.one_shot = true
+	phone_close_timer.timeout.connect(_on_phone_close_timeout)
+	add_child(phone_close_timer)
 	
 	# Capture initial camera transform (use height from scene, align forward)
 	var initial_camera_pos: Vector3 = camera.position
 	camera_base_position = Vector3(0.0, initial_camera_pos.y, abs(initial_camera_pos.z))
 	camera_yaw_offset = camera.rotation.y
 	
-	# Store base FOV
+	# Store base FOV (override for mobile)
 	base_fov = camera.fov
+	if is_mobile_platform:
+		base_fov = 70.0
+		camera.fov = base_fov
 	target_fov = base_fov
 	
 	# Initialize camera rotation to face forward
@@ -75,16 +127,87 @@ func _ready():
 	camera.position = camera_base_position
 	
 	# Connect mobile input if available
-	if mobile_input and mobile_input.has_signal("camera_drag"):
-		mobile_input.camera_drag.connect(_on_mobile_camera_drag)
+	if mobile_input:
+		if mobile_input.has_signal("camera_drag") and not mobile_input.camera_drag.is_connected(_on_mobile_camera_drag):
+			mobile_input.camera_drag.connect(_on_mobile_camera_drag)
+		if mobile_input.has_signal("interact_pressed") and not mobile_input.interact_pressed.is_connected(_on_mobile_interact_pressed):
+			mobile_input.interact_pressed.connect(_on_mobile_interact_pressed)
+		if mobile_input.has_signal("phone_pressed") and not mobile_input.phone_pressed.is_connected(_on_mobile_phone_pressed):
+			mobile_input.phone_pressed.connect(_on_mobile_phone_pressed)
+	if take_drop_label:
+		take_drop_label.visible = false
+	
+	# Ensure phone references are valid for dedicated phone system
+	if not phone_target:
+		push_warning("PhoneTarget node not found under Camera3D")
+	if not nokia_phone:
+		push_warning("Nokia_N95 node not found in scene")
+	else:
+		nokia_phone.visible = false
+	
+	# Set up raycast for grab system
+	if ray_target:
+		ray_target.enabled = can_grab
+		ray_target.target_position = Vector3(0, 0, -grab_ray_distance)
+		ray_target.collision_mask = 1  # Adjust based on your layer setup
+	
+	if walk_sound:
+		walk_sound.stream.loop = true
+	if run_sound:
+		run_sound.stream.loop = true
+	
+	# Preload sounds to avoid delay
+	if walk_sound:
+		walk_sound.play()
+		walk_sound.stop()
+	if run_sound:
+		run_sound.play()
+		run_sound.stop()
 
 func _input(event):
+	# Skip all input processing if inputs are disabled
+	if inputs_disabled:
+		return
+	
 	# Handle mouse camera movement (desktop)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_rotation_y -= event.relative.x * mouse_sensitivity
 		camera_rotation_x -= event.relative.y * mouse_sensitivity
 		# Clamp vertical rotation for realistic head movement
 		camera_rotation_x = clamp(camera_rotation_x, deg_to_rad(-85), deg_to_rad(85))
+	
+	# Mobile: Handle screen touches for object interaction
+	if is_mobile_platform:
+		if event is InputEventScreenTouch:
+			if event.pressed:
+				# Touch started - record position
+				if _is_tap_on_object(event.position):
+					mobile_touch_start_pos = event.position
+					mobile_touch_moved = false
+			else:
+				# Touch released - check if it was a tap (not a drag)
+				if _is_tap_on_object(event.position) and not mobile_touch_moved:
+					mobile_tap_count += 1
+					mobile_tap_time = 0.0
+					update_take_drop_prompt()
+					
+					if mobile_tap_count == 2:
+						# Double tap detected - place object
+						if is_holding_object:
+							release_object()
+						mobile_tap_count = 0
+						mobile_tap_time = 0.0
+						
+		elif event is InputEventScreenDrag:
+			# Track if touch moved (for camera drag)
+			if _is_tap_on_object(event.position):
+				var distance = event.position.distance_to(mobile_touch_start_pos)
+				if distance > mobile_drag_threshold:
+					mobile_touch_moved = true
+	
+	# Phone grab system (F1 key on desktop)
+	if event is InputEventKey and event.keycode == KEY_F1 and event.pressed:
+		toggle_phone()
 	
 	# Toggle mouse capture
 	if Input.is_action_just_pressed("ui_cancel"):
@@ -100,16 +223,49 @@ func _on_mobile_camera_drag(relative: Vector2):
 	# Clamp vertical rotation
 	camera_rotation_x = clamp(camera_rotation_x, deg_to_rad(-85), deg_to_rad(85))
 
+func _on_mobile_interact_pressed() -> void:
+	# Receive interact button presses from mobile UI (for doors, switches, etc)
+	# NOT used for object grabbing anymore
+	mobile_interact_requested = true
+
+func _on_mobile_phone_pressed() -> void:
+	# Handle phone button press from mobile UI
+	toggle_phone()
+
+func _is_tap_on_object(tap_position: Vector2) -> bool:
+	# Check if tap is in center area (not on UI elements)
+	# Exclude joystick area (left side) and buttons (right side edges)
+	var viewport_size := get_viewport().get_visible_rect().size
+	
+	# Joystick is on left side (roughly 20% of screen width)
+	if tap_position.x < viewport_size.x * 0.2:
+		return false
+	
+	# Sprint/interact buttons are on right edge (roughly 15% of screen width)
+	if tap_position.x > viewport_size.x * 0.85:
+		return false
+	
+	# Center area is for object interaction
+	return true
+
 func _physics_process(delta):
 	handle_movement_input()
 	handle_gravity(delta)
 	apply_movement(delta)
 	update_camera(delta)
+	update_grab_system(delta)
+	update_phone_position(delta)  # Add phone position update
 	update_animations(delta)
 	move_and_slide()
 	rotation.y = fmod(camera_rotation_y, TAU)
 
 func handle_movement_input() -> void:
+	# Skip movement input processing if inputs are disabled
+	if inputs_disabled:
+		input_direction = Vector3.ZERO
+		is_sprinting = false
+		return
+	
 	# Get input direction
 	input_direction = Vector3.ZERO
 	
@@ -181,6 +337,23 @@ func update_animations(_delta: float) -> void:
 	# Update animation only if state changed
 	if new_state != current_state:
 		current_state = new_state
+		
+		# Handle sound playback based on movement state
+		if new_state == MovementState.WALKING or new_state == MovementState.CROUCHING:
+			if walk_sound and not walk_sound.is_playing():
+				walk_sound.play()
+			if run_sound and run_sound.is_playing():
+				run_sound.stop()
+		elif new_state == MovementState.SPRINTING:
+			if run_sound and not run_sound.is_playing():
+				run_sound.play()
+			if walk_sound and walk_sound.is_playing():
+				walk_sound.stop()
+		else:  # IDLE
+			if walk_sound and walk_sound.is_playing():
+				walk_sound.stop()
+			if run_sound and run_sound.is_playing():
+				run_sound.stop()
 		
 		if animation_player:
 			match current_state:
@@ -259,3 +432,162 @@ func update_camera(delta: float) -> void:
 	
 	# Apply final camera position
 	camera.position = camera_pos
+
+func update_grab_system(delta: float) -> void:
+	if not can_grab or not ray_target:
+		return
+	
+	# Update raycast
+	ray_target.force_raycast_update()
+
+	# Update mobile tap timer
+	if is_mobile_platform and mobile_tap_count > 0:
+		mobile_tap_time += delta
+		if mobile_tap_time > mobile_double_tap_threshold:
+			# Single tap detected (timeout)
+			if mobile_tap_count == 1 and not is_holding_object:
+				# Single tap to grab
+				if hovered_object:
+					grab_object(hovered_object)
+			mobile_tap_count = 0
+			mobile_tap_time = 0.0
+			update_take_drop_prompt()
+
+	# PC input only - left click for grab/release
+	var grab_pressed := Input.is_action_just_pressed("grab") if not is_mobile_platform else false
+	
+	if is_holding_object and grabbed_object:
+		# Update held object position
+		update_held_object(delta)
+		
+		# PC: left click to release
+		if grab_pressed:
+			release_object()
+	else:
+		# Check for grabbable objects
+		detect_grabbable_objects()
+		
+		# PC: left click to grab
+		if grab_pressed:
+			if hovered_object:
+				grab_object(hovered_object)
+
+func detect_grabbable_objects() -> void:
+	var previous_hovered = hovered_object
+	hovered_object = null
+	
+	if ray_target.is_colliding():
+		var collider = ray_target.get_collider()
+		if collider is GrabbableObject:
+			var grabbable = collider as GrabbableObject
+			if grabbable.can_be_grabbed():
+				hovered_object = grabbable
+				if hovered_object != previous_hovered:
+					hovered_object.show_highlight()
+			else:
+				# Check if this is a placed container with extractable items
+				var extractable = grabbable.get_extractable_child()
+				if extractable and extractable.can_be_grabbed():
+					hovered_object = extractable
+					if hovered_object != previous_hovered:
+						hovered_object.show_highlight()
+	
+	# Remove highlight from previous object
+	if previous_hovered and previous_hovered != hovered_object:
+		previous_hovered.hide_highlight()
+	
+	update_take_drop_prompt()
+
+func grab_object(obj: GrabbableObject) -> void:
+	if not obj or is_holding_object:
+		return
+	
+	grabbed_object = obj
+	is_holding_object = true
+	
+	# Call grab on the object
+	grabbed_object.grab()
+	grabbed_object.hide_highlight()
+	update_take_drop_prompt()
+
+func update_take_drop_prompt() -> void:
+	if not take_drop_label:
+		return
+
+	var should_show := hovered_object != null or is_holding_object
+	take_drop_label.visible = should_show
+
+	if not should_show:
+		return
+
+	if is_holding_object:
+		take_drop_label.text = "Drop"
+	else:
+		take_drop_label.text = "Take"
+
+func _on_phone_close_timeout() -> void:
+	# Auto-close the phone when timer completes
+	if is_holding_phone:
+		toggle_phone()
+
+func update_phone_position(delta: float) -> void:
+	if not is_holding_phone or not nokia_phone or not phone_target:
+		return
+	
+	# Use PhoneTarget for positioning
+	var target_pos = phone_target.global_position
+	var target_rot = phone_target.global_rotation
+	
+	# Smoothly move and rotate phone to PhoneTarget
+	nokia_phone.global_position = nokia_phone.global_position.lerp(target_pos, delta * grab_smooth_speed)
+	nokia_phone.global_rotation = nokia_phone.global_rotation.lerp(target_rot, delta * grab_smooth_speed)
+
+func update_held_object(delta: float) -> void:
+	if not grabbed_object or not grab_target:
+		return
+	
+	# Smoothly move object to grab target position
+	var target_pos = grab_target.global_position
+	var target_rot = grab_target.global_transform.basis.get_rotation_quaternion()
+	
+	grabbed_object.global_position = grabbed_object.global_position.lerp(target_pos, delta * grab_smooth_speed)
+	grabbed_object.quaternion = grabbed_object.quaternion.slerp(target_rot, delta * grab_smooth_speed)
+
+func release_object() -> void:
+	if not grabbed_object:
+		return
+	
+	var final_pos = grabbed_object.global_position
+	var final_rot = grabbed_object.quaternion
+	
+	# Release the object
+	grabbed_object.release(final_pos, final_rot)
+	
+	grabbed_object = null
+	update_take_drop_prompt()
+	is_holding_object = false
+
+func toggle_phone() -> void:
+	if not nokia_phone:
+		return
+	
+	# Allow closing phone even if task is no longer active
+	if is_holding_phone:
+		is_holding_phone = false
+		nokia_phone.visible = false
+		if phone_close_timer and phone_close_timer.time_left > 0:
+			phone_close_timer.stop()
+		return
+
+	# Only allow opening when "Take Phone" task is active (task index 3)
+	if not task_manager or task_manager.current_task_index != 3:
+		return
+
+	is_holding_phone = true
+	nokia_phone.visible = true
+	nokia_phone.global_position = phone_target.global_position
+	nokia_phone.global_rotation = phone_target.global_rotation
+	
+	# If this is the first time taking the phone (task just completed), start auto-close timer
+	if task_manager and task_manager.current_task_index == 3 and task_manager._check_task_3_phone_taken():
+		phone_close_timer.start(3.0)  # Close after 3 seconds

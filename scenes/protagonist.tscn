@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://ejda6xf7od1n"]
+[gd_scene load_steps=6 format=3 uid="uid://ejda6xf7od1n"]
 
 [ext_resource type="Script" uid="uid://d13duus4ii0ip" path="res://scripts/protagonist.gd" id="1_bjexo"]
 [ext_resource type="PackedScene" uid="uid://cigw2mjq0oabu" path="res://scenes/chara.tscn" id="2_bjexo"]
+[ext_resource type="AudioStream" uid="uid://cxgc3whkc0yev" path="res://music/Player/footsteps-sound-effect.ogg" id="3_ijdgc"]
+[ext_resource type="AudioStream" uid="uid://dcmmimwwbpr3n" path="res://music/Player/fast-running-footsteps-sound-effect.ogg" id="4_ed3qw"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3xw7"]
 radius = 0.4
@@ -10,11 +12,30 @@ height = 1.8
 [node name="Protagonist" type="CharacterBody3D"]
 script = ExtResource("1_bjexo")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." groups=["player_camera"]]
 transform = Transform3D(-0.9999556, 0, -0.009424627, 0, 1, 0, 0.009424627, 0, -0.9999556, 0, 1.6618773, 0.3528387)
+fov = 80.0
+near = 0.001
+
+[node name="RayTarget" type="RayCast3D" parent="Camera3D"]
+target_position = Vector3(0, 0, -3)
+
+[node name="GrabTarget" type="Node3D" parent="Camera3D"]
+transform = Transform3D(0.9986295, 0.05233596, 0, -0.05233596, 0.9986295, 0, 0, 0, 1, 0.0090496335, 0, -0.9601687)
+
+[node name="PhoneTarget" type="Node3D" parent="Camera3D"]
+transform = Transform3D(0.99539566, 0.09584598, -4.189557e-09, -3.821369e-15, 4.371141e-08, 1.0000006, 0.09584587, -0.9953967, 4.3510173e-08, 0.0014713132, 0, -0.15610677)
 
 [node name="Model" parent="." instance=ExtResource("2_bjexo")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_l3xw7")
+
+[node name="Walk" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_ijdgc")
+bus = &"SFX"
+
+[node name="Run" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_ed3qw")
+bus = &"SFX"

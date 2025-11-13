@@ -1,0 +1,162 @@
+[gd_scene load_steps=2 format=3 uid="uid://tsty8i6yiy8n"]
+
+[ext_resource type="Script" uid="uid://btkaxc4yoedvq" path="res://scripts/OptionsMenu.gd" id="1_liyum"]
+
+[node name="OptionsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_liyum")
+resolution_option_path = NodePath("SliderMenus/Resolution")
+fullscreen_checkbox_path = NodePath("Checkboxes/Fullscreen")
+vsync_checkbox_path = NodePath("Checkboxes/VSync")
+frame_cap_option_path = NodePath("SliderMenus/FrameCap")
+texture_quality_option_path = NodePath("SliderMenus/TextureQuality")
+shadow_quality_option_path = NodePath("SliderMenus/ShadowQuality")
+anti_aliasing_option_path = NodePath("SliderMenus/AntiAliasing")
+apply_button_path = NodePath("Checkboxes/ApplyButton")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.28485027, 0.28485027, 0.28485027, 1)
+
+[node name="SliderMenus" type="TextureRect" parent="."]
+layout_mode = 0
+offset_top = -1.0
+offset_right = 1151.0
+offset_bottom = 361.0
+expand_mode = 2
+
+[node name="Resolution" type="OptionButton" parent="SliderMenus"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 104.0
+offset_right = 1047.0
+offset_bottom = 140.0
+item_count = 10
+popup/item_0/text = "3840×2160"
+popup/item_0/id = 0
+popup/item_1/text = "2560×1440"
+popup/item_1/id = 1
+popup/item_2/text = "1920×1080"
+popup/item_2/id = 2
+popup/item_3/text = "1600×900"
+popup/item_3/id = 3
+popup/item_4/text = "1366×768"
+popup/item_4/id = 4
+popup/item_5/text = "1280×720"
+popup/item_5/id = 5
+popup/item_6/text = "1024×576"
+popup/item_6/id = 6
+popup/item_7/text = "854×480"
+popup/item_7/id = 7
+popup/item_8/text = "800×600"
+popup/item_8/id = 8
+popup/item_9/text = "640×360"
+popup/item_9/id = 9
+
+[node name="TextureQuality" type="OptionButton" parent="SliderMenus"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 150.0
+offset_right = 1047.0
+offset_bottom = 186.0
+
+[node name="ShadowQuality" type="OptionButton" parent="SliderMenus"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 196.0
+offset_right = 1047.0
+offset_bottom = 232.0
+selected = 0
+item_count = 3
+popup/item_0/text = "UltraLow"
+popup/item_0/id = 0
+popup/item_1/text = "Low"
+popup/item_1/id = 1
+popup/item_2/text = "High"
+popup/item_2/id = 2
+
+[node name="AntiAliasing" type="OptionButton" parent="SliderMenus"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 243.0
+offset_right = 1047.0
+offset_bottom = 279.0
+selected = 0
+item_count = 3
+popup/item_0/text = "Off"
+popup/item_0/id = 0
+popup/item_1/text = "FXAA"
+popup/item_1/id = 1
+popup/item_2/text = "TAA"
+popup/item_2/id = 2
+
+[node name="FrameCap" type="OptionButton" parent="SliderMenus"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 289.0
+offset_right = 1047.0
+offset_bottom = 325.0
+selected = 0
+item_count = 5
+popup/item_0/text = "30"
+popup/item_0/id = 0
+popup/item_1/text = "60-"
+popup/item_1/id = 1
+popup/item_2/text = "90"
+popup/item_2/id = 2
+popup/item_3/text = "120"
+popup/item_3/id = 3
+popup/item_4/text = "Unlimited"
+popup/item_4/id = 4
+
+[node name="Checkboxes" type="TextureRect" parent="."]
+layout_mode = 0
+offset_top = 367.0
+offset_right = 1139.0
+offset_bottom = 626.0
+
+[node name="Fullscreen" type="CheckBox" parent="Checkboxes"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.057
+anchor_right = 0.6
+anchor_bottom = 0.3
+offset_left = 417.0
+offset_top = -18.0
+offset_right = 359.59998
+offset_bottom = -59.800003
+text = "Fullscreen
+"
+
+[node name="VSync" type="CheckBox" parent="Checkboxes"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.045
+anchor_right = 0.6
+anchor_bottom = 0.3
+offset_left = 417.0
+offset_top = 30.0
+offset_right = 359.59998
+offset_bottom = -11.800003
+text = "VSync
+"
+
+[node name="ApplyButton" type="Button" parent="Checkboxes"]
+layout_mode = 0
+offset_left = 985.0
+offset_top = 199.0
+offset_right = 1056.0
+offset_bottom = 230.0
+text = "Confirm"

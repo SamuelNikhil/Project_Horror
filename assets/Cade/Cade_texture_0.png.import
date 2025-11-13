@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bben61u3xnbog"
+uid="uid://bsxuyufxi3a4e"
 path.s3tc="res://.godot/imported/Cade_texture_0.png-058fe2694271627047a6327a7e729a33.s3tc.ctex"
 path.etc2="res://.godot/imported/Cade_texture_0.png-058fe2694271627047a6327a7e729a33.etc2.ctex"
 metadata={
@@ -10,7 +10,7 @@ metadata={
 "vram_texture": true
 }
 generator_parameters={
-"md5": "a1174c772b9694f1a0f3ef7776b110d1"
+"md5": "c16622060f5d0be823b8c52d800fdf2a"
 }
 
 [deps]
