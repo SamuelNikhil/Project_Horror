@@ -29,6 +29,14 @@ var tasks = [
 	{
 		"description": "Take Phone (F1) and Inform your friend",
 		"check_function": "_check_task_3_phone_taken"
+	},
+	{
+		"description": "Have your Dinner",
+		"check_function": "_check_task_4_have_dinner"
+	},
+	{
+		"description": "Prepare Your Dinner (Apple)",
+		"check_function": "_check_task_5_prepare_dinner"
 	}
 ]
 
@@ -40,6 +48,7 @@ var all_light_switches: Array = []
 var initial_timer: Timer
 var task_transition_timer: Timer
 var black_screen_timer: Timer
+var dinner_task_timer: Timer
 var waiting_for_initial: bool = true
 var waiting_for_transition: bool = false
 var waiting_for_black_screen: bool = false
@@ -55,6 +64,8 @@ var explore_task_start_time: int = 0
 const EXPLORE_DURATION: float = 10.0  # Seconds to explore before task completes
 
 func _ready():
+	
+	hotdog.collision_layer = 0
 	# Find the Task label
 	task_label = get_node_or_null("../Control/Task")
 	if not task_label:
@@ -130,6 +141,12 @@ func _start_task_transition():
 	# Special handling for task 3 (4th task) completion - show black screen for 10 seconds
 	if current_task_index == 3:  # Task 3 is the 4th task (0-indexed)
 		_show_black_screen()
+		return
+	
+	# Special handling for task 4 (dinner task) - don't advance automatically, let knife timer handle it
+	if current_task_index == 4:  # Task 4 is the dinner task
+		waiting_for_transition = false
+		_animate_task_fade_out()
 		return
 	
 	_animate_task_fade_out()
@@ -275,7 +292,8 @@ func _on_black_screen_faded_out():
 	
 	# Make hotdog visible after transition
 	if hotdog:
-		hotdog.visible = true
+		hotdog.collision_layer = 0
+		hotdog.visible = false
 	
 	# Re-enable inputs
 	if protagonist:
@@ -283,6 +301,28 @@ func _on_black_screen_faded_out():
 	
 	# Advance to next task (beyond tasks array)
 	_advance_to_next_task()
+	
+	# Delay revealing the dinner task to give a brief pause after the blackout
+	if dinner_task_timer:
+		dinner_task_timer.queue_free()
+		dinner_task_timer = null
+	dinner_task_timer = Timer.new()
+	dinner_task_timer.wait_time = 5.0
+	dinner_task_timer.one_shot = true
+	dinner_task_timer.timeout.connect(_on_dinner_task_timer_timeout)
+	add_child(dinner_task_timer)
+	dinner_task_timer.start()
+
+func _on_dinner_task_timer_timeout():
+	if dinner_task_timer:
+		dinner_task_timer.queue_free()
+		dinner_task_timer = null
+	
+	if current_task_index < tasks.size():
+		if hotdog:
+			hotdog.collision_layer = 1
+			hotdog.visible = true
+		_animate_task_fade_in()
 
 func _is_current_task_completed() -> bool:
 	if current_task_index >= tasks.size():
@@ -358,4 +398,37 @@ func _check_task_3_phone_taken() -> bool:
 	if phone_active:
 		return true
 
+	return false
+
+func _check_task_4_have_dinner() -> bool:
+	if not hotdog:
+		return false
+	
+	if hotdog.has_method("has_been_grabbed"):
+		return hotdog.has_been_grabbed()
+	
+	if "_has_been_grabbed" in hotdog:
+		return hotdog._has_been_grabbed
+
+	if hotdog.has_method("has_been_eaten"):
+		return hotdog.has_been_eaten()
+	
+	var hotdog_model = hotdog.get_node_or_null("HotdogModel")
+	if hotdog_model:
+		return not hotdog_model.visible
+
+	return false
+
+func _check_task_5_prepare_dinner() -> bool:
+	# Check if both apples are sliced (sliced apples are visible)
+	var plate = get_node_or_null("../Kitchen/Plate")
+	if not plate:
+		return false
+	
+	var sliced1 = plate.get_node_or_null("slicedApple")
+	var sliced2 = plate.get_node_or_null("slicedApple2")
+	
+	if sliced1 and sliced2:
+		return sliced1.visible and sliced2.visible
+	
 	return false

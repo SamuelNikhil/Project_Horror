@@ -44,6 +44,7 @@ var outline_material: StandardMaterial3D = null
 var original_materials: Array = []
 
 func _ready():
+	
 	# Store original collision settings
 	original_collision_layer = collision_layer
 	original_collision_mask = collision_mask

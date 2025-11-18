@@ -1,0 +1,66 @@
+[gd_scene load_steps=9 format=3 uid="uid://r58daf1a2n7d"]
+
+[ext_resource type="PackedScene" uid="uid://cric60h4fy17m" path="res://assets/Owl/owl.glb" id="1_a0qig"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a0qig"]
+albedo_color = Color(0.63888395, 3.1645968e-06, 1.347661e-06, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_ri17u"]
+material = SubResource("StandardMaterial3D_a0qig")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ri17u"]
+albedo_color = Color(0.6392157, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_5aqbm"]
+material = SubResource("StandardMaterial3D_ri17u")
+
+[sub_resource type="Animation" id="Animation_ri17u"]
+resource_name = "OwlAnim"
+length = 1.5
+step = 0.0
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Armature/Skeleton3D:cabeca")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, -9.873551e-07, -7.091048e-08, -0.09770234, 0.99521565, 0.5, 1, 0.16298646, -0.0009493035, -0.096395835, 0.9819075, 0.9666667, 1, 0.25128713, -0.0014635612, -0.094567195, 0.96328074, 1.5, 1, 0.5038204, 0.13838509, -0.16627522, 0.8362817)
+
+[sub_resource type="Animation" id="Animation_5aqbm"]
+length = 0.001
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Armature/Skeleton3D:cabeca")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, -9.873551e-07, -7.091048e-08, -0.09770234, 0.99521565)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_pyidr"]
+_data = {
+&"OwlAnim": SubResource("Animation_ri17u"),
+&"RESET": SubResource("Animation_5aqbm")
+}
+
+[node name="owl" instance=ExtResource("1_a0qig")]
+
+[node name="Skeleton3D" parent="Armature" index="0"]
+bones/20/position = Vector3(9.966547, -1.034764, 1.9333647e-06)
+bones/20/rotation = Quaternion(-9.873551e-07, -7.091048e-08, -0.09770235, 0.9952157)
+bones/20/scale = Vector3(0.99999976, 0.9999998, 0.9999999)
+
+[node name="cabeca" parent="Armature/Skeleton3D" index="0"]
+transform = Transform3D(-2.3394591e-08, 1.5172259e-07, 0.99999976, -0.09190466, 0.9957674, -1.5323008e-07, -0.99576735, -0.09190467, -9.351581e-09, 0.2712669, 4.9727545, -35.773415)
+
+[node name="eye" type="MeshInstance3D" parent="Armature/Skeleton3D/cabeca/rightEYE" index="0"]
+transform = Transform3D(2, -9.934113e-07, 3.4452793e-07, 9.93411e-07, 1.9999999, 1.523232e-06, -3.445287e-07, -1.5232317e-06, 1.9999999, -0.08651686, 1.2976141, 0.076660156)
+mesh = SubResource("SphereMesh_ri17u")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Armature/Skeleton3D/cabeca/rightEYE001" index="0"]
+transform = Transform3D(1, -2.842171e-14, -6.45412e-16, 1.4210855e-14, 0.9999999, -5.684342e-14, 6.8453815e-16, 0, 0.9999999, -8.723936, 1.8234053, 3.8146973e-06)
+mesh = SubResource("SphereMesh_5aqbm")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2"]
+libraries = {
+&"": SubResource("AnimationLibrary_pyidr")
+}

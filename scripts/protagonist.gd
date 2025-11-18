@@ -57,6 +57,12 @@ var camera_sway_time: float = 0.0
 var base_fov: float = 75.0
 var target_fov: float = 75.0
 var camera_yaw_offset: float = 0.0
+const BED_YAW_HALF_RANGE: float = PI / 2.0
+const BED_HEAD_PIVOT_RADIUS: float = 0.12
+var is_in_bed: bool = false
+var bed_yaw_center: float = 0.0
+var is_in_chair: bool = false
+var chair_yaw_center: float = 0.0
 
 # Movement variables
 var input_direction: Vector3 = Vector3.ZERO
@@ -81,6 +87,7 @@ var phone_close_timer: Timer
 
 # Input control
 var inputs_disabled: bool = false
+var allow_camera_while_disabled: bool = false
 
 # Mobile tap detection for grab system
 var mobile_tap_time: float = 0.0
@@ -167,6 +174,11 @@ func _ready():
 func _input(event):
 	# Skip all input processing if inputs are disabled
 	if inputs_disabled:
+		if allow_camera_while_disabled and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			camera_rotation_y -= event.relative.x * mouse_sensitivity
+			camera_rotation_x -= event.relative.y * mouse_sensitivity
+			camera_rotation_x = clamp(camera_rotation_x, deg_to_rad(-85), deg_to_rad(85))
+			_apply_camera_yaw_constraints()
 		return
 	
 	# Handle mouse camera movement (desktop)
@@ -175,6 +187,7 @@ func _input(event):
 		camera_rotation_x -= event.relative.y * mouse_sensitivity
 		# Clamp vertical rotation for realistic head movement
 		camera_rotation_x = clamp(camera_rotation_x, deg_to_rad(-85), deg_to_rad(85))
+		_apply_camera_yaw_constraints()
 	
 	# Mobile: Handle screen touches for object interaction
 	if is_mobile_platform:
@@ -222,6 +235,17 @@ func _on_mobile_camera_drag(relative: Vector2):
 	camera_rotation_x -= relative.y * mouse_sensitivity
 	# Clamp vertical rotation
 	camera_rotation_x = clamp(camera_rotation_x, deg_to_rad(-85), deg_to_rad(85))
+	_apply_camera_yaw_constraints()
+
+func _apply_camera_yaw_constraints() -> void:
+	if is_in_bed:
+		var delta := wrapf(camera_rotation_y - bed_yaw_center, -PI, PI)
+		delta = clamp(delta, -BED_YAW_HALF_RANGE, BED_YAW_HALF_RANGE)
+		camera_rotation_y = bed_yaw_center + delta
+	elif is_in_chair:
+		var delta := wrapf(camera_rotation_y - chair_yaw_center, -PI, PI)
+		delta = clamp(delta, -BED_YAW_HALF_RANGE, BED_YAW_HALF_RANGE)
+		camera_rotation_y = chair_yaw_center + delta
 
 func _on_mobile_interact_pressed() -> void:
 	# Receive interact button presses from mobile UI (for doors, switches, etc)
@@ -257,7 +281,12 @@ func _physics_process(delta):
 	update_phone_position(delta)  # Add phone position update
 	update_animations(delta)
 	move_and_slide()
-	rotation.y = fmod(camera_rotation_y, TAU)
+	if is_in_bed:
+		rotation.y = fmod(bed_yaw_center, TAU)
+	elif is_in_chair:
+		rotation.y = fmod(chair_yaw_center, TAU)
+	else:
+		rotation.y = fmod(camera_rotation_y, TAU)
 
 func handle_movement_input() -> void:
 	# Skip movement input processing if inputs are disabled
@@ -322,6 +351,9 @@ func apply_movement(delta: float) -> void:
 		velocity.z = lerp(velocity.z, 0.0, deceleration * delta)
 
 func update_animations(_delta: float) -> void:
+	# Skip animation updates when in bed or chair to preserve sitting/sleeping animations
+	if is_in_bed or is_in_chair:
+		return
 	# Determine movement state using horizontal speed only
 	var new_state: MovementState = MovementState.IDLE
 	var horizontal_speed = Vector2(velocity.x, velocity.z).length()
@@ -377,7 +409,16 @@ func update_animations(_delta: float) -> void:
 func update_camera(delta: float) -> void:
 	# Apply camera rotation (pitch + fixed yaw offset; yaw handled by body)
 	camera.rotation.x = camera_rotation_x
-	camera.rotation.y = camera_yaw_offset
+	var yaw_local = camera_yaw_offset
+	var bed_head_delta: float = 0.0
+	var chair_head_delta: float = 0.0
+	if is_in_bed:
+		bed_head_delta = wrapf(camera_rotation_y - bed_yaw_center, -PI, PI)
+		yaw_local += bed_head_delta
+	elif is_in_chair:
+		chair_head_delta = wrapf(camera_rotation_y - chair_yaw_center, -PI, PI)
+		yaw_local += chair_head_delta
+	camera.rotation.y = yaw_local
 	
 	# Calculate camera position with effects
 	var camera_pos = camera_base_position
@@ -416,6 +457,19 @@ func update_camera(delta: float) -> void:
 		var sway_y = cos(camera_sway_time * 0.7) * camera_sway_amount * 0.5
 		camera_pos.x += sway_x
 		camera_pos.y += sway_y
+
+	if is_in_bed:
+		var sin_delta = sin(bed_head_delta)
+		var cos_delta = cos(bed_head_delta)
+		camera_pos.x += sin_delta * BED_HEAD_PIVOT_RADIUS
+		camera_pos.z -= (1.0 - cos_delta) * BED_HEAD_PIVOT_RADIUS
+	elif is_in_chair:
+		var sin_delta = sin(chair_head_delta)
+		var cos_delta = cos(chair_head_delta)
+		camera_pos.x += sin_delta * BED_HEAD_PIVOT_RADIUS
+		camera_pos.z -= (1.0 - cos_delta) * BED_HEAD_PIVOT_RADIUS
+		# Lower camera Y for sitting perspective
+		camera_pos.y -= 0.5
 	
 	# Camera tilt when strafing (adds realism)
 	var strafe_input = 0.0
@@ -436,7 +490,7 @@ func update_camera(delta: float) -> void:
 func update_grab_system(delta: float) -> void:
 	if not can_grab or not ray_target:
 		return
-	
+
 	# Update raycast
 	ray_target.force_raycast_update()
 
@@ -455,7 +509,7 @@ func update_grab_system(delta: float) -> void:
 
 	# PC input only - left click for grab/release
 	var grab_pressed := Input.is_action_just_pressed("grab") if not is_mobile_platform else false
-	
+
 	if is_holding_object and grabbed_object:
 		# Update held object position
 		update_held_object(delta)
@@ -471,6 +525,56 @@ func update_grab_system(delta: float) -> void:
 		if grab_pressed:
 			if hovered_object:
 				grab_object(hovered_object)
+
+	update_take_drop_prompt()
+
+func set_bed_state(in_bed: bool) -> void:
+	inputs_disabled = in_bed
+	allow_camera_while_disabled = in_bed
+	can_grab = not in_bed
+	if ray_target:
+		ray_target.enabled = can_grab
+	is_in_bed = in_bed
+	if in_bed:
+		bed_yaw_center = camera_rotation_y
+		_apply_camera_yaw_constraints()
+	if in_bed:
+		velocity = Vector3.ZERO
+		hovered_object = null
+		mobile_tap_count = 0
+		mobile_tap_time = 0.0
+		if take_drop_label:
+			take_drop_label.visible = false
+	else:
+		bed_yaw_center = 0.0
+		update_take_drop_prompt()
+
+func set_chair_state(in_chair: bool) -> void:
+	inputs_disabled = in_chair
+	allow_camera_while_disabled = in_chair
+	can_grab = not in_chair
+	if ray_target:
+		ray_target.enabled = can_grab
+	is_in_chair = in_chair
+	if in_chair:
+		chair_yaw_center = camera_rotation_y
+		_apply_camera_yaw_constraints()
+	if in_chair:
+		velocity = Vector3.ZERO
+		hovered_object = null
+		mobile_tap_count = 0
+		mobile_tap_time = 0.0
+		if take_drop_label:
+			take_drop_label.visible = false
+		if animation_player and animation_player.has_animation("Sitting"):
+			animation_player.play("Sitting")
+			animation_player.speed_scale = 1.0
+	else:
+		chair_yaw_center = 0.0
+		update_take_drop_prompt()
+		if animation_player and animation_player.has_animation("Idle"):
+			animation_player.play("Idle")
+			animation_player.speed_scale = 1.0
 
 func detect_grabbable_objects() -> void:
 	var previous_hovered = hovered_object

@@ -39,7 +39,7 @@ panorama = ExtResource("1_fq663")
 [sub_resource type="Sky" id="Sky_mniao"]
 sky_material = SubResource("PanoramaSkyMaterial_mniao")
 
-[sub_resource type="Environment" id="Environment_081xv"]
+[sub_resource type="Environment" id="Environment_yfm5w"]
 background_mode = 2
 background_color = Color(0.6955032, 0.6955031, 0.6955031, 1)
 sky = SubResource("Sky_mniao")
@@ -119,7 +119,7 @@ size = Vector3(2.3383179, 0.6046753, 1)
 [node name="Map" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_081xv")
+environment = SubResource("Environment_yfm5w")
 
 [node name="Night" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_mniao")

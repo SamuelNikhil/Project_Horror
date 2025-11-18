@@ -13,12 +13,14 @@ height = 1.8
 script = ExtResource("1_bjexo")
 
 [node name="Camera3D" type="Camera3D" parent="." groups=["player_camera"]]
-transform = Transform3D(-0.9999556, 0, -0.009424627, 0, 1, 0, 0.009424627, 0, -0.9999556, 0, 1.6618773, 0.3528387)
+transform = Transform3D(-0.9999556, 0, -0.009424627, 0, 1, 0, 0.009424627, 0, -0.9999556, 0, 1.7057017, 0.35054582)
 fov = 80.0
 near = 0.001
 
 [node name="RayTarget" type="RayCast3D" parent="Camera3D"]
+transform = Transform3D(1.002141, 0, 4.656613e-10, 0, 1, 0, -9.313226e-10, 0, 0.5393049, 0, 0, 0)
 target_position = Vector3(0, 0, -3)
+collision_mask = 3
 
 [node name="GrabTarget" type="Node3D" parent="Camera3D"]
 transform = Transform3D(0.9986295, 0.05233596, 0, -0.05233596, 0.9986295, 0, 0, 0, 1, 0.0090496335, 0, -0.9601687)
@@ -27,6 +29,30 @@ transform = Transform3D(0.9986295, 0.05233596, 0, -0.05233596, 0.9986295, 0, 0, 
 transform = Transform3D(0.99539566, 0.09584598, -4.189557e-09, -3.821369e-15, 4.371141e-08, 1.0000006, 0.09584587, -0.9953967, 4.3510173e-08, 0.0014713132, 0, -0.15610677)
 
 [node name="Model" parent="." instance=ExtResource("2_bjexo")]
+
+[node name="Skeleton3D" parent="Model/Main" index="0"]
+bones/0/position = Vector3(-0.30461717, -0.6161568, -93.261116)
+bones/0/rotation = Quaternion(-0.731058, -0.04720159, 0.015840374, 0.68049634)
+bones/1/rotation = Quaternion(-0.030779578, 0.01341173, 0.02318567, 0.9991673)
+bones/2/rotation = Quaternion(0.00933266, 0.0021212518, 0.0145909125, 0.99984777)
+bones/3/rotation = Quaternion(0.008584673, 0.0022075484, 0.0145754125, 0.9998545)
+bones/4/rotation = Quaternion(0.10044073, -0.0020644332, 0.0050841393, 0.994928)
+bones/5/rotation = Quaternion(-0.06447865, 0.011044617, -0.0025022314, 0.9978548)
+bones/7/rotation = Quaternion(-0.6645934, -0.3409367, 0.4981943, -0.44031852)
+bones/8/rotation = Quaternion(0.45868433, 0.20536868, 0.1051565, 0.8581227)
+bones/9/rotation = Quaternion(-0.00424069, 0.22048135, 0.013388975, 0.9752902)
+bones/10/rotation = Quaternion(0.050467655, -0.34259838, 0.016533624, 0.9379798)
+bones/15/rotation = Quaternion(0.6504567, -0.35096326, 0.5340984, 0.4104508)
+bones/16/rotation = Quaternion(0.37690136, -0.27787328, -0.13633215, 0.8730094)
+bones/17/rotation = Quaternion(-0.014150246, -0.24574825, -0.05511563, 0.96766204)
+bones/18/rotation = Quaternion(0.054468572, 0.17078029, -0.0139156105, 0.98370403)
+bones/23/rotation = Quaternion(0.13066107, 0.04445361, 0.9869356, -0.08312413)
+bones/24/rotation = Quaternion(-0.10709065, -0.017236026, 0.015674006, 0.99397635)
+bones/25/rotation = Quaternion(0.43653688, -0.1066934, 0.034005858, 0.8926902)
+bones/28/rotation = Quaternion(-0.087281704, -0.04714802, 0.9949462, -0.015530525)
+bones/29/rotation = Quaternion(-0.042813387, 0.0867771, -0.0039461064, 0.9952995)
+bones/30/rotation = Quaternion(0.46428064, 0.09865593, -0.07748763, 0.876759)
+bones/31/rotation = Quaternion(0.391623, 0.08620397, -0.022179594, 0.9158103)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -39,3 +65,5 @@ bus = &"SFX"
 [node name="Run" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("4_ed3qw")
 bus = &"SFX"
+
+[editable path="Model"]
