@@ -2,6 +2,7 @@ extends RigidBody3D
 class_name Apple
 
 @export var sliced_apple_path: NodePath
+@export var slice_sound: AudioStreamPlayer3D  # Sound to play when apple is sliced
 
 @onready var sliced_apple = get_node(sliced_apple_path) if sliced_apple_path else null
 @onready var protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
@@ -53,12 +54,47 @@ func _hide_interact_prompt() -> void:
 	if interact_label:
 		interact_label.visible = false
 
+func _show_black_screen() -> void:
+	# Create black screen overlay
+	var black_screen = ColorRect.new()
+	black_screen.name = "AppleSliceBlackScreen"
+	black_screen.color = Color(0, 0, 0, 1)  # Fully black
+	black_screen.size = get_viewport().get_visible_rect().size
+	black_screen.position = Vector2.ZERO
+	
+	# Add to Control node in GameScene
+	var control = get_tree().root.get_node_or_null("GameScene/Control")
+	if control:
+		control.add_child(black_screen)
+		print("Apple slice black screen created")
+		
+		# Fade out after 0.5 seconds
+		var tween = create_tween()
+		tween.set_trans(Tween.TRANS_SINE)
+		tween.set_ease(Tween.EASE_IN)
+		tween.tween_property(black_screen, "modulate:a", 0.0, 0.5)
+		tween.finished.connect(func(): 
+			if black_screen:
+				black_screen.queue_free()
+				print("Apple slice black screen faded out")
+		)
+	else:
+		push_error("Could not find GameScene/Control node for black screen")
+
 func _interact() -> void:
 	if player_in_area and _is_player_holding_knife():
 		# Hide apple, show sliced apple
 		visible = false
 		if sliced_apple:
 			sliced_apple.visible = true
+		
+		# IMMEDIATELY SHOW BLACK SCREEN
+		_show_black_screen()
+		
+		# PLAY SLICE SOUND
+		if slice_sound:
+			slice_sound.play()
+			print("Apple slice sound played")
 		
 		# Check if both apples are sliced
 		var sliced1 = get_node_or_null("../Plate/slicedApple")

@@ -131,6 +131,15 @@ func close_door():
 	# Start closing animation
 	set_process(true)
 
+func close_door_silent():
+	"""Close the door without playing any sound"""
+	if not door_node or not is_door_open:
+		return
+	
+	is_door_open = false
+	# Start closing animation without sound
+	set_process(true)
+
 func _process(delta):
 	if not door_node:
 		set_process(false)

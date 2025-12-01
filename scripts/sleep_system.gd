@@ -9,6 +9,8 @@ extends StaticBody3D
 @onready var mobile_ui = get_tree().root.get_node_or_null("GameScene/Control/MobileUI")
 @onready var protagonist: CharacterBody3D = get_tree().root.get_node_or_null("GameScene/Protagonist")
 @onready var wake_position: Node3D = get_node_or_null(wake_position_path)
+@onready var task_manager = get_tree().root.get_node_or_null("GameScene/TaskManager")
+@onready var cine_cams = get_tree().root.get_node_or_null("GameScene/Cine_Cams")
 
 var interaction_label: Label = null
 var ray_target: RayCast3D = null
@@ -85,12 +87,60 @@ func _handle_interaction_request() -> void:
 	if not protagonist:
 		return
 
+	# Check if sleep paralysis is active - prevent wake-up
+	if cine_cams and "sleep_paralysis_active" in cine_cams and cine_cams.sleep_paralysis_active:
+		print("Cannot wake up - sleep paralysis is active")
+		return
+
 	if player_sleeping:
-		_wake_player()
+		# Check if dream sequence is active - wake from dream instead of normal sleep
+		var dream_manager = get_tree().root.get_node_or_null("GameScene/PreDreamManager")
+		if dream_manager and dream_manager.dream_active:
+			# Check if we're still in eye opening phase (before dream exploration)
+			if dream_manager.has_method("is_eye_opening_phase") and dream_manager.is_eye_opening_phase():
+				# Don't allow wake up during eye opening - must wait 5 seconds
+				print("Cannot wake up yet - eye opening sequence in progress")
+				return
+			else:
+				# Wake from dream - allow movement
+				dream_manager._wake_from_dream()
+				return
+		else:
+			# Normal wake up
+			_wake_player()
 		return
 
 	if player_in_range and not _is_player_holding_object():
-		_put_player_to_sleep()
+		# Check if task 6 (Time to Sleep) is active
+		if task_manager and task_manager.current_task_index == 6 and cine_cams and cine_cams.has_method("start_sleep_cutscene_sequence"):
+			_tp_player_and_start_cutscene()
+		else:
+			_put_player_to_sleep()
+
+func _tp_player_and_start_cutscene() -> void:
+	if not protagonist or not sleep_position:
+		return
+
+	var sleep_transform := sleep_position.global_transform
+	protagonist.velocity = Vector3.ZERO
+	protagonist.global_position = sleep_transform.origin
+	protagonist.global_rotation = sleep_transform.basis.get_euler()
+
+	var sleep_euler := sleep_transform.basis.get_euler()
+	if "camera_rotation_y" in protagonist:
+		protagonist.camera_rotation_y = sleep_euler.y
+	if "camera_rotation_x" in protagonist:
+		protagonist.camera_rotation_x = 0.0
+	if protagonist.has_method("set_bed_state"):
+		protagonist.set_bed_state(true)
+
+	player_sleeping = true
+	_hide_interaction_prompt()
+	player_in_range = false
+
+	# Start the sleep cutscene after TP
+	if cine_cams and cine_cams.has_method("start_sleep_cutscene_sequence"):
+		cine_cams.start_sleep_cutscene_sequence()
 
 func _put_player_to_sleep() -> void:
 	if not protagonist or not sleep_position:

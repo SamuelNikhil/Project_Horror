@@ -24,7 +24,7 @@ window/stretch/aspect="keep_width"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/zylann.hterrain/plugin.cfg")
+enabled=PackedStringArray("res://addons/addons/SunshineVolumetricClouds/plugin.cfg", "res://addons/zylann.hterrain/plugin.cfg")
 
 [global_group]
 

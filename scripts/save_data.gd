@@ -34,7 +34,7 @@ func save_from_scene(game_scene: Node) -> void:
 		vignette_color = vignette.color
 
 	# Save hotdog visibility
-	var hotdog = game_scene.get_node("Kitchen/cutlery(spoon plate)/HotdogModel/Hotdog")
+	var hotdog = game_scene.get_node("Kitchen/cutlery(spoon plate)/Hotdog")
 	if hotdog:
 		hotdog_visible = hotdog.visible
 

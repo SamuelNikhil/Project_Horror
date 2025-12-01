@@ -66,14 +66,8 @@ func _process(_delta):
 	if night_transition_completed:
 		return
 		
-	# Check if we should start the night transition (after task 3 completion)
-	if not is_transitioning and task_manager:
-		if task_manager.current_task_index >= 3:  # Start after task 3 (phone task)
-			_start_night_transition()
-	# Check if we should complete the transition immediately (when black screen becomes visible during 10-sec period)
-	elif is_transitioning and task_manager:
-		if task_manager.current_task_index > 3 and _is_black_screen_visible():
-			_immediately_complete_night_transition()
+	# Night transition is now handled directly by task_manager after black screen
+	# No automatic triggering needed here
 
 func _setup_night_environment():
 	"""Configure the night environment settings"""

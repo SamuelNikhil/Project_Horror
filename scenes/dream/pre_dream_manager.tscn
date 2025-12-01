@@ -1,0 +1,54 @@
+[gd_scene load_steps=8 format=3 uid="uid://cdwfyiypfyfbv"]
+
+[ext_resource type="Script" uid="uid://bm4o27rmiihs0" path="res://scripts/pre_dream_manager.gd" id="1"]
+[ext_resource type="Shader" uid="uid://dowrv2s3vhd3c" path="res://scripts/dream_shader.gdshader" id="2"]
+[ext_resource type="AudioStream" uid="uid://cxgc3whkc0yev" path="res://music/Player/footsteps-sound-effect.ogg" id="3_r0bmx"]
+[ext_resource type="PackedScene" uid="uid://do75ix158ekdy" path="res://scenes/farmer_enemy.tscn" id="4_o3cwp"]
+[ext_resource type="AudioStream" uid="uid://bpkdaamr1ro3j" path="res://music/Sounds/panic-screaming-sound-effect.mp3" id="5_r0bmx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dream"]
+shader = ExtResource("2")
+shader_parameter/time = 0.0
+shader_parameter/aberration_strength = 0.005
+shader_parameter/vignette_strength = 0.3
+shader_parameter/vignette_pulse_speed = 1.0
+shader_parameter/freeze_chance = 0.02
+shader_parameter/freeze_duration = 0.2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(2, 3, 0.5)
+
+[node name="PreDreamManager" type="Node"]
+script = ExtResource("1")
+
+[node name="DreamCanvas" type="CanvasLayer" parent="."]
+
+[node name="DreamShader" type="ColorRect" parent="DreamCanvas"]
+material = SubResource("ShaderMaterial_dream")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FootstepsAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_r0bmx")
+volume_db = -10.0
+pitch_scale = 0.8
+
+[node name="CreepyFigure" type="Node3D" parent="."]
+visible = false
+
+[node name="FigureBody" parent="CreepyFigure" instance=ExtResource("4_o3cwp")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="FigureAudio" type="AudioStreamPlayer3D" parent="CreepyFigure"]
+stream = ExtResource("5_r0bmx")
+volume_db = -5.0
+
+[node name="DoorArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.874332, 1.5160247, -1.5)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorArea"]
+shape = SubResource("BoxShape3D_door")

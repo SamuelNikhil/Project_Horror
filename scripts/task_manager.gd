@@ -10,6 +10,9 @@ var protagonist: Node3D
 @onready var black_screen: ColorRect = $"../Control/BlackScreen"
 @onready var vignette: ColorRect = $"../Control/Vigentte"
 @onready var hotdog: Node3D = $"../Kitchen/cutlery(spoon plate)/Hotdog"
+@onready var plate: PlateObject = $"../Kitchen/Plate"
+@onready var environment_cycle: Node3D = $"../EnvironmentCycle"
+@onready var time_label: Label = $"../Control/Time"
 
 # Task data
 var current_task_index: int = 0
@@ -37,6 +40,10 @@ var tasks = [
 	{
 		"description": "Prepare Your Dinner (Apple)",
 		"check_function": "_check_task_5_prepare_dinner"
+	},
+	{
+		"description": "Time to Sleep",
+		"check_function": "_check_task_6_time_to_sleep"
 	}
 ]
 
@@ -66,6 +73,7 @@ const EXPLORE_DURATION: float = 10.0  # Seconds to explore before task completes
 func _ready():
 	
 	hotdog.collision_layer = 0
+
 	# Find the Task label
 	task_label = get_node_or_null("../Control/Task")
 	if not task_label:
@@ -115,7 +123,7 @@ func _cache_scene_nodes():
 		all_grabbable_objects = root.find_children("*", "GrabbableObject", true, false)
 
 	# Find all LightSwitch instances
-	all_light_switches = root.find_children("*", "Area3D", true, false).filter(
+	all_light_switches = root.find_children("*", "Node3D", true, false).filter(
 		func(node): return node.has_method("_is_bulb_placed")
 	)
 
@@ -145,6 +153,12 @@ func _start_task_transition():
 	
 	# Special handling for task 4 (dinner task) - don't advance automatically, let knife timer handle it
 	if current_task_index == 4:  # Task 4 is the dinner task
+		waiting_for_transition = false
+		_animate_task_fade_out()
+		return
+	
+	# Special handling for task 5 (apple task) - don't advance automatically, let cutscene handle it
+	if current_task_index == 5:  # Task 5 is the apple task
 		waiting_for_transition = false
 		_animate_task_fade_out()
 		return
@@ -212,6 +226,15 @@ func _animate_task_fade_out():
 	# Hide when animation completes
 	tween.finished.connect(func(): task_label.visible = false)
 
+func _hide_task_label_immediate():
+	if not task_label:
+		return
+	if tween and tween.is_running():
+		tween.kill()
+	task_label.position.x = original_label_position.x
+	task_label.modulate.a = 0.0
+	task_label.visible = false
+
 # Black screen functions
 
 func _show_black_screen():
@@ -244,15 +267,36 @@ func _on_task_label_faded_out():
 	# After task label fades out, start the black screen fade-in
 	# Create and start black screen timer
 	black_screen_timer = Timer.new()
-	black_screen_timer.wait_time = 10.0  # 10 seconds
+	black_screen_timer.wait_time = 10.0  # 10 seconds total
 	black_screen_timer.one_shot = true
 	black_screen_timer.timeout.connect(_on_black_screen_timeout)
 	add_child(black_screen_timer)
 	
+	# Create timer for night transition and time label fade in at 5 seconds
+	var night_transition_timer = Timer.new()
+	night_transition_timer.wait_time = 5.0  # 5 seconds into black screen
+	night_transition_timer.one_shot = true
+	night_transition_timer.timeout.connect(func():
+		_trigger_night_transition()
+		_show_time_label()
+	)
+	add_child(night_transition_timer)
+	
+	# Create timer for time label fade out at 8 seconds
+	var time_label_fade_out_timer = Timer.new()
+	time_label_fade_out_timer.wait_time = 8.0  # 8 seconds into black screen
+	time_label_fade_out_timer.one_shot = true
+	time_label_fade_out_timer.timeout.connect(_hide_time_label)
+	add_child(time_label_fade_out_timer)
+	
 	# Fade in black screen
 	var black_tween = create_tween()
 	black_tween.tween_property(black_screen, "color:a", 1.0, 1.0)  # Fade to fully black over 1 second
-	black_tween.finished.connect(func(): black_screen_timer.start())
+	black_tween.finished.connect(func(): 
+		black_screen_timer.start()
+		night_transition_timer.start()
+		time_label_fade_out_timer.start()
+	)
 
 func _reposition_protagonist():
 	"""Reposition the protagonist to the ProtagonistPos node location"""
@@ -270,6 +314,29 @@ func _reposition_protagonist():
 	else:
 		push_error("TaskManager: ProtagonistPos node not found for repositioning")
 
+func _trigger_night_transition():
+	"""Trigger immediate night transition at 5 seconds into black screen"""
+	if environment_cycle:
+		environment_cycle._immediately_complete_night_transition()
+		print("Night transition triggered at 5 seconds into black screen")
+
+func _show_time_label():
+	"""Fade in the time label during black screen"""
+	if time_label:
+		time_label.text = "Time 8:30PM"
+		time_label.visible = true
+		time_label.modulate.a = 0.0  # Start transparent
+		var fade_in_tween = create_tween()
+		fade_in_tween.tween_property(time_label, "modulate:a", 1.0, 1.0)  # Fade in over 1 second
+		print("Time label fading in: 8:30PM")
+
+func _hide_time_label():
+	"""Fade out the time label"""
+	if time_label:
+		var fade_out_tween = create_tween()
+		fade_out_tween.tween_property(time_label, "modulate:a", 0.0, 1.0)  # Fade out over 1 second
+		fade_out_tween.finished.connect(func(): time_label.visible = false)
+
 func _on_black_screen_timeout():
 	_hide_black_screen()
 
@@ -286,9 +353,16 @@ func _on_black_screen_faded_out():
 	waiting_for_black_screen = false
 	waiting_for_transition = false  # Reset transition state
 	
-	# Change vignette to white for dream effect
+	# APPLY DREAM SHADER when black screen fades out
 	if vignette:
-		vignette.color = Color(1, 1, 1, 0.2)
+		var dream_material = ShaderMaterial.new()
+		var dream_shader_resource = load("res://scripts/dream_shader.gdshader")
+		if dream_shader_resource:
+			dream_material.shader = dream_shader_resource
+			vignette.material = dream_material
+			print("Dream shader applied to vignette after phone task black screen fades")
+		else:
+			push_error("Failed to load dream shader from res://scripts/dream_shader.gdshader")
 	
 	# Make hotdog visible after transition
 	if hotdog:
@@ -357,6 +431,16 @@ func _check_task_1_house_arrangement() -> bool:
 	if not bulb_box or not bulb_box.is_placed_correctly:
 		return false
 
+	# Check if Water_dispenser is placed correctly
+	var water_dispenser_placed = false
+	for obj in all_grabbable_objects:
+		if obj.name == "Water_dispenser" and obj.is_placed_correctly:
+			water_dispenser_placed = true
+			break
+
+	if not water_dispenser_placed:
+		return false
+
 	# Check if at least 2 chairs (non-container, non-bulb objects with placement spots) are placed
 	var placed_chairs = 0
 	for obj in all_grabbable_objects:
@@ -377,11 +461,16 @@ func _check_task_2_bulb_placement() -> bool:
 	if switches_requiring_bulbs.is_empty():
 		return true  # No switches require bulbs
 
+	var bulbs_placed = 0
 	for switch in switches_requiring_bulbs:
-		if not switch._is_bulb_placed():
-			return false
+		if switch._is_bulb_placed():
+			bulbs_placed += 1
 
-	return true
+	if bulbs_placed == switches_requiring_bulbs.size():
+		print("Task 2: All bulbs placed, task complete!")
+		return true
+
+	return false
 
 func _check_task_3_phone_taken() -> bool:
 	# Phone task completes when protagonist is actively holding the phone
@@ -421,7 +510,6 @@ func _check_task_4_have_dinner() -> bool:
 
 func _check_task_5_prepare_dinner() -> bool:
 	# Check if both apples are sliced (sliced apples are visible)
-	var plate = get_node_or_null("../Kitchen/Plate")
 	if not plate:
 		return false
 	
@@ -429,6 +517,11 @@ func _check_task_5_prepare_dinner() -> bool:
 	var sliced2 = plate.get_node_or_null("slicedApple2")
 	
 	if sliced1 and sliced2:
+		plate.collision_layer = 1
 		return sliced1.visible and sliced2.visible
 	
+	return false
+
+func _check_task_6_time_to_sleep() -> bool:
+	# Task completes after SleepCutScene finishes
 	return false

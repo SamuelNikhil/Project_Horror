@@ -1,7 +1,7 @@
-extends Area3D
+extends Node3D
 
 ## Light Switch Script
-## Matches door interaction flow; aligns and toggles a light using hinge-style rotation
+## Uses raycast detection (like door_trigger) to detect player looking at switch
 
 @export var light_group: String = ""  ## Optional group name for lights controlled by this switch
 @export var is_on: bool = false  ## Current state of the lights
@@ -17,7 +17,9 @@ extends Area3D
 
 @onready var light_node: Node3D = get_node_or_null(light_node_path)
 @onready var mobile_ui = get_tree().root.get_node_or_null("GameScene/Control/MobileUI")
-@onready var interact_label: Label = $"../../Control/On_Off"
+@onready var interact_label: Label = get_tree().root.get_node_or_null("GameScene/Control/On_Off")
+@onready var light_on_audio: AudioStreamPlayer3D = get_tree().root.get_node_or_null("GameScene/SoundEffects/LightOn")
+@onready var light_off_audio: AudioStreamPlayer3D = get_tree().root.get_node_or_null("GameScene/SoundEffects/LightOff")
 
 var player_in_area: bool = false
 var alignment_progress: float = 0.0
@@ -27,6 +29,8 @@ var hinge_global: Vector3
 var _light_default_energy := {}
 var _controlled_lights: Array[Light3D] = []
 var _label_tween: Tween
+var protagonist: CharacterBody3D = null
+var ray_target: RayCast3D = null
 
 func _ready():
 	if interact_label:
@@ -34,19 +38,15 @@ func _ready():
 		var mod_color := interact_label.modulate
 		mod_color.a = 0.0
 		interact_label.modulate = mod_color
-	# Configure collision detection (match door trigger)
-	monitoring = true
-	monitorable = true
-	collision_layer = 1  # Same as door trigger
-	collision_mask = 1   # Detect bodies on layer 1 (protagonist)
 	
-	# Area triggers
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
-
 	# Mobile interaction hookup
 	if mobile_ui and mobile_ui.has_signal("interact_pressed"):
 		mobile_ui.interact_pressed.connect(_on_interact_pressed)
+
+	# Find protagonist and get rayTarget
+	protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
+	if protagonist:
+		ray_target = protagonist.get_node_or_null("Camera3D/RayTarget")
 
 	# Resolve controlled lights and cache defaults FIRST before modifying state
 	_resolve_controlled_lights()
@@ -81,24 +81,46 @@ func _process(delta):
 		set_process(false)
 		_apply_alignment(_target_angle())
 
+func _physics_process(_delta: float) -> void:
+	# Check if player is looking at this switch using rayTarget
+	_update_switch_detection()
+
+func _update_switch_detection() -> void:
+	var was_in_area = player_in_area
+	player_in_area = false
+	
+	if not ray_target:
+		return
+	
+	# Force raycast update to get latest collision
+	ray_target.force_raycast_update()
+	
+	# Check if rayTarget is colliding with this switch
+	if ray_target.is_colliding():
+		var collider = ray_target.get_collider()
+		
+		# Check if the raycast hit this switch or any of its descendants
+		var current_node = collider
+		while current_node:
+			if current_node == self:
+				player_in_area = true
+				break
+			current_node = current_node.get_parent()
+	
+	# Update prompt visibility based on state change
+	if player_in_area and not was_in_area:
+		_show_interaction_prompt()
+	elif not player_in_area and was_in_area:
+		_hide_interaction_prompt()
+	
+	# Also hide prompt if player starts holding an object while looking at switch
+	if player_in_area and _is_player_holding_object() and interact_label and interact_label.visible:
+		_hide_interaction_prompt()
+
 func _input(event):
 	if event.is_action_pressed("interact"):
 		if player_in_area:
 			_on_interact()
-
-func _on_body_entered(body):
-	# Check if the body is the player (match door_trigger logic exactly)
-	if body.name == "Protagonist":
-		player_in_area = true
-		# Only show prompt if not holding an object
-		if not _is_player_holding_object():
-			_show_interaction_prompt()
-
-func _on_body_exited(body):
-	# Check if the body is the player
-	if body.name == "Protagonist":
-		player_in_area = false
-		_hide_interaction_prompt()
 
 func _on_interact_pressed():
 	if player_in_area:
@@ -133,13 +155,28 @@ func _set_lights_state(state: bool):
 		if _light_default_energy.has(key):
 			light_node.light_energy = _light_default_energy[key]
 		light_node.visible = true
+		
+		# Play light on audio
+		if light_on_audio:
+			light_on_audio.play()
 	else:
 		# Turn OFF: set energy to 0 and hide
 		light_node.light_energy = 0.0
 		light_node.visible = false
+		
+		# Play light off audio
+		if light_off_audio:
+			light_off_audio.play()
 
 func _show_interaction_prompt():
-	_fade_label(interact_label, 1.0)
+	if interact_label:
+		# Only show prompt if not holding an object
+		if not _is_player_holding_object():
+			interact_label.text = interaction_prompt
+			_fade_label(interact_label, 1.0)
+		else:
+			# Hide prompt if player is holding an object
+			_fade_label(interact_label, 0.0)
 
 func _hide_interaction_prompt():
 	_fade_label(interact_label, 0.0)
@@ -215,7 +252,6 @@ func _fade_label(label: Label, target_alpha: float, duration: float = 0.25):
 
 func _is_player_holding_object() -> bool:
 	## Check if the player is currently holding a grabbed object
-	var protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
 	if protagonist and protagonist.has_meta("is_holding_object"):
 		return protagonist.is_holding_object
 	# Fallback: check if protagonist has grabbed_object

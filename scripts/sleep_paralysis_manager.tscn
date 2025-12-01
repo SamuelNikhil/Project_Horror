@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3 uid="uid://2whd4v586ieh"]
+
+[ext_resource type="Script" uid="uid://dik1xgqpxdjt2" path="res://scripts/sleep_paralysis_manager.gd" id="1"]
+[ext_resource type="Script" uid="uid://ci7utjto5j3qi" path="res://scripts/demon_farmer.gd" id="2"]
+[ext_resource type="AudioStream" uid="uid://b4nnc4k1yqeu" path="res://music/Sounds/Night-sounds.ogg" id="2_b380p"]
+[ext_resource type="AudioStream" uid="uid://dk3cxwcb862fs" path="res://music/Sounds/fnaf-jumpscare-sound.ogg" id="3_j16iq"]
+[ext_resource type="AudioStream" uid="uid://cpdd0vf5t1ln" path="res://music/Sounds/heart-beating-sound-effect.ogg" id="4_dfv6x"]
+[ext_resource type="PackedScene" uid="uid://nrnp0pq5ekpd" path="res://scenes/cade.tscn" id="6_bx75x"]
+
+[node name="SleepParalysisManager" type="Node"]
+script = ExtResource("1")
+
+[node name="SleepParalysisCanvas" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="SleepParalysisOverlay" type="ColorRect" parent="SleepParalysisCanvas"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
+
+[node name="AmbientAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_b380p")
+unit_size = 5.0
+max_distance = 20.0
+bus = &"SFX"
+
+[node name="JumpscareAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_j16iq")
+unit_size = 3.0
+max_distance = 15.0
+bus = &"SFX"
+
+[node name="HeartbeatAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_dfv6x")
+unit_size = 2.0
+max_distance = 10.0
+bus = &"SFX"
+
+[node name="CreepyFigure2" type="Node3D" parent="."]
+visible = false
+
+[node name="Cade" parent="CreepyFigure2" instance=ExtResource("6_bx75x")]
+script = ExtResource("2")
+
+[node name="CreepyFigurePos" type="Marker3D" parent="."]

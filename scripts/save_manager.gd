@@ -61,3 +61,19 @@ func load_start_game() -> bool:
 
 func load_black_screen() -> bool:
 	return load_checkpoint(CHECKPOINT_BLACKSCREEN)
+
+## Debug helper: Get all available checkpoints
+func get_all_checkpoints() -> Array:
+	var checkpoints = []
+	var dir = DirAccess.open(SAVE_DIR)
+	
+	if dir:
+		dir.list_dir_begin()
+		var file_name = dir.get_next()
+		
+		while file_name != "":
+			if file_name.ends_with(".tres"):
+				checkpoints.append(file_name)
+			file_name = dir.get_next()
+	
+	return checkpoints

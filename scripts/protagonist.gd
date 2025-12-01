@@ -85,6 +85,10 @@ var mobile_interact_requested: bool = false
 var is_holding_phone: bool = false
 var phone_close_timer: Timer
 
+# Hotdog interaction system
+signal hotdog_interaction
+var hotdog_hovered: bool = false
+
 # Input control
 var inputs_disabled: bool = false
 var allow_camera_while_disabled: bool = false
@@ -221,6 +225,11 @@ func _input(event):
 	# Phone grab system (F1 key on desktop)
 	if event is InputEventKey and event.keycode == KEY_F1 and event.pressed:
 		toggle_phone()
+	
+	# Hotdog interaction (E key on desktop)
+	if event is InputEventKey and event.keycode == KEY_E and event.pressed and hotdog_hovered:
+		hotdog_interaction.emit()
+		return
 	
 	# Toggle mouse capture
 	if Input.is_action_just_pressed("ui_cancel"):
@@ -541,10 +550,19 @@ func set_bed_state(in_bed: bool) -> void:
 	if in_bed:
 		velocity = Vector3.ZERO
 		hovered_object = null
+		hotdog_hovered = false  # Reset hotdog interaction
 		mobile_tap_count = 0
 		mobile_tap_time = 0.0
 		if take_drop_label:
 			take_drop_label.visible = false
+		# Stop walk/run audio and play idle animation
+		if walk_sound and walk_sound.playing:
+			walk_sound.stop()
+		if run_sound and run_sound.playing:
+			run_sound.stop()
+		if animation_player and animation_player.has_animation("Idle"):
+			animation_player.play("Idle")
+			animation_player.speed_scale = 1.0
 	else:
 		bed_yaw_center = 0.0
 		update_take_drop_prompt()
@@ -562,10 +580,16 @@ func set_chair_state(in_chair: bool) -> void:
 	if in_chair:
 		velocity = Vector3.ZERO
 		hovered_object = null
+		hotdog_hovered = false  # Reset hotdog interaction
 		mobile_tap_count = 0
 		mobile_tap_time = 0.0
 		if take_drop_label:
 			take_drop_label.visible = false
+		# Stop walk/run audio
+		if walk_sound and walk_sound.playing:
+			walk_sound.stop()
+		if run_sound and run_sound.playing:
+			run_sound.stop()
 		if animation_player and animation_player.has_animation("Sitting"):
 			animation_player.play("Sitting")
 			animation_player.speed_scale = 1.0
@@ -580,9 +604,17 @@ func detect_grabbable_objects() -> void:
 	var previous_hovered = hovered_object
 	hovered_object = null
 	
+	# Reset hotdog hovered flag
+	hotdog_hovered = false
+	
 	if ray_target.is_colliding():
 		var collider = ray_target.get_collider()
-		if collider is GrabbableObject:
+		
+		# Check if it's the hotdog
+		if collider and collider.name == "Hotdog":
+			hotdog_hovered = true
+		# Check if it's a grabbable object
+		elif collider is GrabbableObject:
 			var grabbable = collider as GrabbableObject
 			if grabbable.can_be_grabbed():
 				hovered_object = grabbable
@@ -618,7 +650,7 @@ func update_take_drop_prompt() -> void:
 	if not take_drop_label:
 		return
 
-	var should_show := hovered_object != null or is_holding_object
+	var should_show := hovered_object != null or is_holding_object or hotdog_hovered
 	take_drop_label.visible = should_show
 
 	if not should_show:
@@ -626,6 +658,8 @@ func update_take_drop_prompt() -> void:
 
 	if is_holding_object:
 		take_drop_label.text = "Drop"
+	elif hotdog_hovered:
+		take_drop_label.text = "Eat"
 	else:
 		take_drop_label.text = "Take"
 

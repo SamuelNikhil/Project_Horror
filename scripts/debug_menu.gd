@@ -1,8 +1,11 @@
 extends Control
 
 var save_manager: Node
+var debug_save_loader: DebugSaveLoader
 var checkpoint1_button: Button
 var checkpoint2_button: Button
+var task_buttons: Dictionary = {}  # task_index -> Button
+var create_checkpoints_button: Button  # New button to create checkpoints
 
 func _ready():
 	# Hide debug menu initially
@@ -21,13 +24,21 @@ func _ready():
 		checkpoint2_button.pressed.connect(_on_checkpoint2_pressed)
 		print("DebugMenu: Connected CheckPoint2 button")
 	
-	# Find save manager from scene root
+	# Find save manager and debug loader from scene root
 	var root = get_tree().root
 	if root:
 		save_manager = root.find_child("SaveManager", true, false)
+		debug_save_loader = root.find_child("DebugSaveLoader", true, false)
 		print("DebugMenu: SaveManager found: ", save_manager != null)
+		print("DebugMenu: DebugSaveLoader found: ", debug_save_loader != null)
 		if not save_manager:
 			push_error("DebugMenu: SaveManager not found in scene tree")
+	
+	# Create task checkpoint buttons dynamically (only for available checkpoints)
+	_create_task_buttons()
+	
+	# Create manual checkpoint creation button
+	_create_checkpoints_button()
 
 func _process(_delta):
 	# Toggle debug menu with F2 (Debug input action)
@@ -176,6 +187,108 @@ func _toggle_mouse():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		print("DebugMenu: Mouse mode set to CAPTURED")
 
+func _create_checkpoints_button() -> void:
+	"""Create a button to manually create all checkpoints"""
+	if not debug_save_loader:
+		print("DebugMenu: DebugSaveLoader not available, skipping create checkpoints button")
+		return
+	
+	var color_rect = get_node_or_null("ColorRect")
+	if not color_rect:
+		return
+	
+	create_checkpoints_button = Button.new()
+	create_checkpoints_button.text = "CREATE ALL CHECKPOINTS"
+	create_checkpoints_button.custom_minimum_size = Vector2(150, 30)
+	create_checkpoints_button.pressed.connect(_on_create_checkpoints_pressed)
+	
+	color_rect.add_child(create_checkpoints_button)
+	
+	# Position it at the top
+	create_checkpoints_button.position = Vector2(10, 10)
+func _create_task_buttons() -> void:
+	"""Create buttons for each task checkpoint"""
+	if not debug_save_loader:
+		print("DebugMenu: DebugSaveLoader not available, skipping task buttons")
+		return
+	
+	var game_scene = get_tree().root.find_child("GameScene", true, false)
+	if not game_scene:
+		return
+	
+	var task_manager = game_scene.get_node_or_null("TaskManager")
+	if not task_manager:
+		return
+	
+	var total_tasks = task_manager.tasks.size()
+	print("DebugMenu: Creating task checkpoint buttons for all ", total_tasks, " tasks")
+	
+	# Create a container for task buttons if it doesn't exist
+	var color_rect = get_node_or_null("ColorRect")
+	if not color_rect:
+		return
+	
+	# Create buttons for each task (0 to total_tasks-1)
+	for i in range(total_tasks):
+		var button = Button.new()
+		button.text = "Task %d" % i
+		button.custom_minimum_size = Vector2(100, 30)
+		button.pressed.connect(_on_task_button_pressed.bindv([i]))
+		
+		color_rect.add_child(button)
+		task_buttons[i] = button
+		
+		# Position buttons in a grid (3 columns for better layout)
+		var row = i / 3
+		var col = i % 3
+		button.position = Vector2(10 + col * 110, 80 + row * 40)
+	
+	print("DebugMenu: Total buttons created: ", task_buttons.size())
+
+func _on_task_button_pressed(task_index: int) -> void:
+	"""Load a task checkpoint when button is pressed"""
+	print("DebugMenu: Task %d button pressed" % task_index)
+	
+	if not debug_save_loader:
+		push_error("DebugMenu: DebugSaveLoader not available")
+		return
+	
+	# Try to load the checkpoint
+	if debug_save_loader.load_task_checkpoint(task_index):
+		print("DebugMenu: Successfully loaded Task %d checkpoint" % task_index)
+	else:
+		print("DebugMenu: Failed to load Task %d checkpoint - may not exist yet" % task_index)
+		print("DebugMenu: Click 'CREATE ALL CHECKPOINTS' button first")
+
+func _on_create_checkpoints_pressed() -> void:
+	"""Create all task checkpoints when button is pressed"""
+	print("DebugMenu: Create All Checkpoints button pressed")
+	
+	if not debug_save_loader:
+		push_error("DebugMenu: DebugSaveLoader not available")
+		return
+	
+	# Create all checkpoints
+	debug_save_loader.save_all_task_checkpoints()
+	
+	# Refresh the task buttons after creating checkpoints
+	_refresh_task_buttons()
+	
+	print("DebugMenu: All checkpoints created! Task buttons should now work.")
+
+func _refresh_task_buttons() -> void:
+	"""Refresh task buttons after checkpoints are created"""
+	# Remove existing task buttons
+	for button in task_buttons.values():
+		if button and button.get_parent():
+			button.get_parent().remove_child(button)
+			button.queue_free()
+	
+	task_buttons.clear()
+	
+	# Recreate task buttons
+	_create_task_buttons()
+
 # Console test functions
 func test_checkpoint_1():
 	print("DebugMenu: Testing Checkpoint 1 from console")
@@ -184,3 +297,17 @@ func test_checkpoint_1():
 func test_checkpoint_2():
 	print("DebugMenu: Testing Checkpoint 2 from console")
 	_load_checkpoint_godmode(2)
+
+func test_save_all_tasks():
+	"""Console command to save all task checkpoints"""
+	if debug_save_loader:
+		debug_save_loader.save_all_task_checkpoints()
+	else:
+		print("DebugMenu: DebugSaveLoader not available")
+
+func test_list_checkpoints():
+	"""Console command to list all available checkpoints"""
+	if debug_save_loader:
+		debug_save_loader.print_checkpoint_info()
+	else:
+		print("DebugMenu: DebugSaveLoader not available")

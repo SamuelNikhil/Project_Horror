@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://dj6r3fueoqvqo"]
+[gd_scene load_steps=82 format=3 uid="uid://dj6r3fueoqvqo"]
 
 [ext_resource type="Script" uid="uid://dqitacdiiiyy0" path="res://scripts/environment_cycle.gd" id="1_env_cycle"]
 [ext_resource type="Script" uid="uid://cydrxm3kgvm8d" path="res://scripts/task_manager.gd" id="1_s76x2"]
@@ -39,12 +39,122 @@
 [ext_resource type="Script" uid="uid://hxxwbrpxmtfi" path="res://scripts/hotdog_special.gd" id="29_hotdog"]
 [ext_resource type="PackedScene" uid="uid://dxj4nxuloes44" path="res://assets/Kitchen/cutlery(spoon plate).fbx" id="32_bpk3j"]
 [ext_resource type="PackedScene" uid="uid://8s2ljfdt3bb6" path="res://assets/Foods/hot_dog.glb" id="33_ngbhp"]
+[ext_resource type="AudioStream" uid="uid://dkt8jkur5qols" path="res://music/HorrorEffects/scary-transition.ogg" id="35_1mrcw"]
+[ext_resource type="AudioStream" uid="uid://crf3jk0pxs121" path="res://music/HorrorEffects/light-switch-on.ogg" id="35_reh8g"]
+[ext_resource type="AudioStream" uid="uid://dupu2rfq8kudf" path="res://music/HorrorEffects/knife-cut.ogg" id="36_1mrcw"]
+[ext_resource type="AudioStream" uid="uid://c4h8ltay03x35" path="res://music/HorrorEffects/light-switch-off.ogg" id="36_4558e"]
 [ext_resource type="PackedScene" uid="uid://disnlsftx3ih6" path="res://assets/Kitchen/Plate.glb" id="37_lm11r"]
 [ext_resource type="PackedScene" uid="uid://krbw50t66r5y" path="res://assets/Kitchen/Apple.glb" id="38_ct2tn"]
 [ext_resource type="Script" uid="uid://d2ryvecwurd4j" path="res://scripts/plate.gd" id="38_o4j5v"]
 [ext_resource type="PackedScene" uid="uid://b3gr0gc0jb21p" path="res://assets/Kitchen/slicedApple.glb" id="39_p5o0s"]
 [ext_resource type="PackedScene" uid="uid://biacv256kk4aa" path="res://assets/Kitchen/kitchen_knife.glb" id="40_y55j0"]
+[ext_resource type="PackedScene" uid="uid://do00tkdpbq8mh" path="res://scenes/debug.tscn" id="46_ww6lu"]
+[ext_resource type="Script" uid="uid://g1bdmqnh3mxf" path="res://scripts/debug_save_loader.gd" id="47_584by"]
+[ext_resource type="Script" uid="uid://dp363fjnbfvp2" path="res://scripts/save_manager.gd" id="48_v7uyc"]
+[ext_resource type="PackedScene" uid="uid://cdwfyiypfyfbv" path="res://scripts/dream/pre_dream_manager.tscn" id="50"]
+[ext_resource type="PackedScene" uid="uid://u6dfwtc5716k" path="res://scripts/dream/sleep_paralysis_manager.tscn" id="50_nlhev"]
+[ext_resource type="PackedScene" uid="uid://bgt6fh6xfnq2v" path="res://assets/Props/water_dispenser.glb" id="54_4558e"]
 [ext_resource type="Script" uid="uid://1lc4a8bj2tbq" path="res://scripts/apple.gd" id="plate_gd"]
+
+[sub_resource type="Animation" id="Animation_nlhev"]
+resource_name = "GoatDream_Cutscene"
+length = 8.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cam1:projection")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0, 0, 0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cam1:current")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, true, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cam1:fov")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [75.0, 45.9, 45.9]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:near")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.05, 0.05, 0.05]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:far")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [4000.0, 4000.0, 4000.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:position")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(31.034721, 1.4905715, 0.08455825), Vector3(31.034721, 1.4905715, 0.08455825), Vector3(31.034721, 1.4905715, 0.08455825)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.5707964, 0), Vector3(0, 1.5707964, 0), Vector3(0, 1.5707964, 0)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Cam1:scale")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 5, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
 
 [sub_resource type="Animation" id="Animation_mjtaf"]
 resource_name = "Owl_Cutscene"
@@ -52,38 +162,198 @@ length = 13.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Cam1:fov")
-tracks/0/interp = 0
+tracks/0/path = NodePath("Cam1:current")
+tracks/0/interp = 2
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 4.01, 7.9900002, 11.499332, 11.989332, 12.499332, 12.989333),
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
-"update": 0,
-"values": [50.0, 50.0, 50.0, 50.0, 30.0, 15.0, 5.0]
+"update": 1,
+"values": [true, true, true, true, true, true, true]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Cam1:rotation")
+tracks/1/path = NodePath("Cam1:projection")
 tracks/1/interp = 2
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 4.01, 7.9900002, 11.4800005, 12.02, 12.5, 13),
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(0.20476504, -1.5485319, 0.004527898), Vector3(-0.7888888, -1.5393804, 0), Vector3(0, 0, 0), Vector3(-0.445059, -0.81681406, 0), Vector3(-0.445059, -0.81681406, 0), Vector3(-0.445059, -0.81681406, 0), Vector3(-0.445059, -0.81681406, 0)]
+"update": 1,
+"values": [0, 0, 0, 0, 0, 0, 0]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("Cam1:position")
+tracks/2/path = NodePath("Cam1:fov")
+tracks/2/interp = 0
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [50.0, 50.0, 50.0, 50.0, 30.0, 20.0, 10.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:near")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:far")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [4000.0, 4000.0, 4000.0, 4000.0, 4000.0, 4000.0, 4000.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(15.366205, 1.3271737, 1.0630779), Vector3(15.366203, 7.6177278, 1.0630779), Vector3(19.787746, 7.6177278, -11.512565), Vector3(19.787746, 9.742958, 11.377215), Vector3(19.787746, 9.742958, 11.377215), Vector3(19.787746, 9.742958, 11.377215), Vector3(19.787746, 9.742958, 11.377215)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.010858577, -1.499453, 0.0045305593), Vector3(-0.010858581, -1.499453, 0.0045305598), Vector3(-0.28544667, -2.4769602, 0.14305417), Vector3(-0.2854467, -1.0078119, 0.14305422), Vector3(-0.2854467, -1.0078119, 0.14305422), Vector3(-0.2854467, -1.0078119, 0.14305422), Vector3(-0.2854467, -1.0078119, 0.14305422)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Cam1:scale")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 4, 8, 11.47, 12, 12.5, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.0000001, 1, 1.0000001), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_1mrcw"]
+resource_name = "PostSleepParalysis_Cutscene"
+length = 3.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cam1:current")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, true, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cam1:projection")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0, 0, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cam1:fov")
 tracks/2/interp = 2
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 4.01, 7.9900002, 11.4800005, 12.02, 12.5, 13),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-33.31523, 0.620903, -1.3569968), Vector3(-33.31523, 12.625942, -1.3569968), Vector3(-22.774843, 1.4286699, 4.2573285), Vector3(-30.653559, 12.026274, 12.883587), Vector3(-30.653559, 12.026274, 12.883587), Vector3(-30.653559, 12.026274, 12.883587), Vector3(-30.653559, 12.026274, 12.883587)]
+"values": [75.0, 75.0, 75.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:near")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.05, 0.05, 0.05]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:far")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [4000.0, 4000.0, 4000.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(35.05147, 1.3009996, -4.6191278), Vector3(35.982525, 1.3009996, -4.6191278), Vector3(35.98253, 1.3009996, -4.6191278)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -3.1415925, 0), Vector3(0, -3.1415925, 0), Vector3(0, -3.1415925, 0)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Cam1:scale")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
 }
 
 [sub_resource type="Animation" id="Animation_ww6lu"]
@@ -124,18 +394,737 @@ tracks/2/keys = {
 "update": 0,
 "values": [Vector3(-33.31523, 0.620903, -1.3569968)]
 }
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:size")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [15.545]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:projection")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:scale")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(1.0000001, 1.0000001, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:current")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("SleepCutscene:spot_range")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [158.12273]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("SleepCutscene:spot_attenuation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.64]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("SleepCutscene:spot_angle")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [32.88613]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("SleepCutscene:spot_angle_attenuation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [3.7321315]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("SleepCutscene:light_energy")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("SleepCutscene:light_indirect_energy")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("SleepCutscene:light_color")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.9471994, 0.9471994, 0.9471994, 1)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("SleepCutscene:light_bake_mode")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("SleepCutscene:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-20.354818, 19.24379, 0)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("SleepCutscene:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, -1.218397, 0)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("SleepCutscene:scale")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.9999999, 1, 0.9999999)]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Cam1:near")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.05]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Cam1:far")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [4000.0]
+}
+
+[sub_resource type="Animation" id="Animation_584by"]
+resource_name = "SleepCutscene"
+length = 8.0
+capture_included = true
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cam1:size")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4.0033336, 7.9993334, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 2,
+"values": [15.545, 40.0, 15.545, 25.212]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cam1:projection")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 3.9833333, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 2,
+"values": [1, 1, 1]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cam1:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 3.9833333, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 2,
+"values": [Vector3(-33.31523, 19.72375, -1.3569968), Vector3(-33.31523, 19.72375, -1.3569968), Vector3(-33.31523, 19.72375, -1.3569968)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 3.97, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 2,
+"values": [Vector3(0.01617007, -1.4368033, -0.008116298), Vector3(5.412102e-05, -1.8160514, -2.7167607e-05), Vector3(5.412102e-05, -2.3776808, -2.7167607e-05)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:scale")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 2,
+"values": [Vector3(1.0000001, 1.0000001, 1), Vector3(1.0000001, 1.0000001, 1)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:current")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 7.9993334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 2,
+"values": [true, true]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("SleepCutscene:spot_range")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [158.12273, 158.12273, 158.12273]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("SleepCutscene:spot_attenuation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 3.97, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [-0.64, -0.64, -0.64, -0.64]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("SleepCutscene:spot_angle")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [32.88613, 32.88613, 32.88613]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("SleepCutscene:spot_angle_attenuation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [3.7321315, 3.7321315, 3.7321315]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("SleepCutscene:light_energy")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 1.0]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("SleepCutscene:light_indirect_energy")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 1.0]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("SleepCutscene:light_color")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(0.9471994, 0.9471994, 0.9471994, 1), Color(0.9471994, 0.9471994, 0.9471994, 1), Color(0.9471994, 0.9471994, 0.9471994, 1)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("SleepCutscene:light_bake_mode")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 3.99, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [1, 1, 1]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("SleepCutscene:position")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 4, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-20.354818, 19.24379, 0), Vector3(-20.354818, 19.24379, 0), Vector3(-20.354818, 19.24379, 0)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("SleepCutscene:rotation")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 4, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -1.218397, 0), Vector3(0, -1.689444, 0), Vector3(0, -2.421051, 0)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("SleepCutscene:scale")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 4, 8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.9999999, 1, 0.9999999), Vector3(1, 1, 1), Vector3(0.99999994, 1, 0.99999994)]
+}
+
+[sub_resource type="Animation" id="Animation_fet82"]
+resource_name = "SleepParalysis_cutscene"
+length = 1.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cam1:current")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [true, true, true, true, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cam1:projection")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 0, 0, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cam1:fov")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [75.0, 75.0, 75.0, 67.4, 75.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:near")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.05, 0.05, 0.05, 0.05, 0.05]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:far")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [4000.0, 4000.0, 4000.0, 4000.0, 4000.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.5707964, 0, 0), Vector3(-0.17453292, 0, 0), Vector3(-0.17453298, -0.34119448, 0), Vector3(-0.17453304, 0.14187764, -2.0663662e-09), Vector3(1.5707964, 0, 0)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Cam1:scale")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.32, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1.0000001, 1.0000001), Vector3(1.0000002, 1, 1.0000001), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_4gycw"]
+resource_name = "WakeUp_Cutscene"
+length = 2.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cam1:projection")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 0, 0, 0, 0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cam1:current")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [true, true, true, true, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cam1:fov")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [75.0, 75.0, 75.0, 41.6, 75.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:near")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.05, 0.05, 0.05, 0.05, 0.05]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:far")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [4000.0, 4000.0, 4000.0, 4000.0, 4000.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148), Vector3(32.805664, 1.3009996, 3.613148)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.5707964, 0, 0), Vector3(-0.17453292, 0, 0), Vector3(-0.17453298, 0.69013816, 0), Vector3(-0.036651913, 0.6789331, 0), Vector3(1.5707964, 0, 0)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Cam1:scale")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.55, 1.08, 1.72, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1.0000001, 1.0000001), Vector3(0.99999994, 0.9999999, 1), Vector3(1, 1, 1.0000001)]
+}
+
+[sub_resource type="Animation" id="Animation_n4qu0"]
+resource_name = "Transition_Cutscene\\"
+length = 10.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cam1:current")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cam1:projection")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cam1:fov")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [75.0, 75.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Cam1:near")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.05, 0.05]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Cam1:far")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [4000.0, 4000.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Cam1:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(18.30645, 51.171432, 52.97515), Vector3(18.30645, 51.171432, 52.97515)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Cam1:scale")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Cam1:rotation")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.218468, -1.3149953, 0.014606992), Vector3(0.218468, -1.3149953, 0.014606992)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_584by"]
 _data = {
+&"GoatDream_Cutscene": SubResource("Animation_nlhev"),
 &"Owl_Cutscene": SubResource("Animation_mjtaf"),
-&"RESET": SubResource("Animation_ww6lu")
+&"PostSleepParalysis_Cutscene": SubResource("Animation_1mrcw"),
+&"RESET": SubResource("Animation_ww6lu"),
+&"SleepCutscene": SubResource("Animation_584by"),
+&"SleepParalysis_cutscene": SubResource("Animation_fet82"),
+&"Transition_Cutscene": SubResource("Animation_n4qu0"),
+&"WakeUp_Cutscene": SubResource("Animation_4gycw")
 }
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door"]
 size = Vector3(1.05, 2.5, 0.45461547)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_utbpp"]
-size = Vector3(0.19273579, 0.11934471, 0.38179138)
+size = Vector3(0.19273579, 0.11934471, 0.023903504)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tcjrq"]
 size = Vector3(0.3907814, 0.41893005, 0.5548706)
@@ -144,7 +1133,10 @@ size = Vector3(0.3907814, 0.41893005, 0.5548706)
 size = Vector3(0.30133057, 0.1583252, 0.5840454)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ldkr4"]
-size = Vector3(0.20910494, 0.11545291, 0.36318183)
+size = Vector3(0.14166185, 0.08555849, 0.18043801)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4558e"]
+size = Vector3(0.32177734, 0.923584, 0.3630371)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s76x2"]
 albedo_texture = ExtResource("17_mwyo0")
@@ -163,7 +1155,7 @@ size = Vector3(1, 1.4931641, 1.8806152)
 size = Vector3(0.517334, 0.4161377, 0.7241211)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ttvoq"]
-size = Vector3(1.1710815, 1.60672, 2.167328)
+size = Vector3(0.5881612, 1.6063309, 1.9263535)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pb36m"]
 size = Vector3(3.1598816, 0.8696289, 0.6078491)
@@ -178,6 +1170,7 @@ size = Vector3(0.28735352, 0.037963867, 0.34094238)
 size = Vector3(0.42651367, 0.023986816, 0.36935425)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qlma2"]
+size = Vector3(1.0742188, 0.41845703, 1)
 
 [node name="GameScene" type="Node3D"]
 
@@ -188,45 +1181,69 @@ script = ExtResource("1_s76x2")
 script = ExtResource("2_mjtaf")
 
 [node name="Cam1" type="Camera3D" parent="Cine_Cams"]
-transform = Transform3D(0.02134191, -0.20338544, -0.97886616, 0.0044332896, 0.9790988, -0.20333712, 0.9997624, 5.5879354e-09, 0.021797506, -33.31523, 0.620903, -1.3569968)
+transform = Transform3D(0.021341912, -0.20338547, -0.97886616, 0.00443329, 0.9790989, -0.20333712, 0.99976254, 5.5879363e-09, 0.021797506, -33.31523, 0.620903, -1.3569968)
+projection = 1
+current = true
 fov = 50.0
+size = 15.545
 
 [node name="owl" parent="Cine_Cams" instance=ExtResource("2_qlrfd")]
-transform = Transform3D(-0.86595285, 0, -1.2247962, 0, 1.5, 0, 1.2247962, 0, -0.86595285, -21.017513, 5.492321, 3.9021173)
+transform = Transform3D(-0.86595285, 0, -1.2247962, 0, 1.5, 0, 1.2247962, 0, -0.86595285, 31.912336, 5.5003014, 3.9021173)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Cine_Cams"]
 libraries = {
 &"": SubResource("AnimationLibrary_584by")
 }
 
+[node name="OwlSpotLight" type="SpotLight3D" parent="Cine_Cams"]
+transform = Transform3D(0.8500019, -0.26531518, -0.45508763, 0.5120451, 0.6190313, 0.5954915, 0.12372058, -0.7391942, 0.6620311, 27.359827, 12.134264, 10.380353)
+light_color = Color(0.7446919, 0.866446, 0.9999998, 1)
+light_energy = 3.214
+light_indirect_energy = 6.476
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 1
+shadow_enabled = true
+shadow_reverse_cull_face = true
+spot_range = 11.512
+spot_attenuation = -2.59
+spot_angle = 13.26
+spot_angle_attenuation = 284.04935
+
+[node name="SleepCutscene" type="SpotLight3D" parent="Cine_Cams"]
+transform = Transform3D(0.34515062, 0, -0.9385472, 0, 1, 0, 0.9385472, 0, 0.34515062, -20.354818, 19.24379, 0)
+light_color = Color(0.9471994, 0.9471994, 0.9471994, 1)
+light_bake_mode = 1
+spot_range = 158.12273
+spot_attenuation = -0.64
+spot_angle = 32.88613
+spot_angle_attenuation = 3.7321315
+
 [node name="EnvironmentCycle" type="Node3D" parent="."]
 script = ExtResource("1_env_cycle")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.00041591426, -0.96923906, 0.24612094, 0.007615631, 0.24611075, 0.9692118, -0.9999709, 0.0022774753, 0.007279006, -119.47177, 55.2993, 119.52768)
+transform = Transform3D(-0.00041591426, -0.96923906, 0.24612094, 0.007615631, 0.24611075, 0.9692118, -0.9999709, 0.0022774753, 0.007279006, -119.51947, 63.80254, 119.52768)
 light_color = Color(0.51718444, 0.5171845, 0.51718444, 1)
-light_energy = 1.018
-light_indirect_energy = 1.527
+light_energy = 3.717
 light_volumetric_fog_energy = 0.0
-light_bake_mode = 1
 shadow_enabled = true
 directional_shadow_fade_start = 0.452
 directional_shadow_max_distance = 5.8
 
 [node name="ProtagonistPos" type="Node3D" parent="."]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -22.264532, 0.6761322, -0.06358802)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30.665318, 0.68411255, -0.06358802)
 
 [node name="WakeUpPos" type="Node3D" parent="ProtagonistPos"]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6940508, -0.57573336, -3.736374)
 
 [node name="SleepPos" type="Node3D" parent="ProtagonistPos"]
-transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 2.7618542, 0.045675695, -2.0702534)
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 1.943418, 0.052715898, -2.0702534)
 
 [node name="Map" parent="." instance=ExtResource("2_ycayy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.034467, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.034, 0, 0)
 
 [node name="Protagonist" parent="." instance=ExtResource("2_onqr8")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -29.297636, 0.028617024, -1.9496613)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 23.632214, 0.03659582, -1.9496613)
 
 [node name="Control" type="Control" parent="."]
 layout_mode = 3
@@ -475,19 +1492,18 @@ grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EatingProgress" type="ProgressBar" parent="Control"]
-visible = false
+[node name="Time" type="Label" parent="Control"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -27.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="DoorTrigger" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.874332, 1.5160247, -0.41485006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.05552, 1.5240049, -0.41485006)
 script = ExtResource("7_door_trigger")
 door_node_path = NodePath("Door")
 hinge_offset_local = Vector3(-0.515673, 0, 0)
@@ -510,39 +1526,39 @@ stream = ExtResource("12_bpk3j")
 bus = &"SFX"
 
 [node name="Doorroom" parent="." instance=ExtResource("9_utbpp")]
-transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -16.371387, 0.15426052, 5.2840676)
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 36.558464, 0.1622405, 5.2840676)
 
 [node name="Doorroom2" parent="." instance=ExtResource("9_utbpp")]
-transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1.4, -16.371387, 0.15426052, 2.2296054)
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1.4, 36.558464, 0.1622405, 2.2296054)
 
 [node name="Doorroom3" parent="." instance=ExtResource("9_utbpp")]
-transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1.25, -14.204572, 0.15426052, 2.1783497)
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1.25, 38.72528, 0.1622405, 2.1783497)
 
 [node name="Light" type="Node" parent="."]
 
 [node name="OutLight" type="OmniLight3D" parent="Light" groups=["switchable_lights"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.263786, 2.055995, -0.48915976)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.713755, 2.1011708, -0.48915976)
 light_color = Color(0.99671847, 0.733979, 3.85046e-07, 1)
 light_volumetric_fog_energy = 0.0
 light_bake_mode = 1
 omni_attenuation = 2.0
 
 [node name="HallLight" type="OmniLight3D" parent="Light" groups=["switchable_lights"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.510867, 2.261126, -4.960058)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.466675, 2.3063018, -4.960058)
 light_color = Color(0.99671847, 0.733979, 3.85046e-07, 1)
 light_volumetric_fog_energy = 0.0
 light_bake_mode = 1
 omni_attenuation = 2.0
 
 [node name="StoreLight" type="OmniLight3D" parent="Light" groups=["switchable_lights"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.19456, 2.1490097, 3.8104444)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.78298, 2.1941855, 3.8104444)
 light_color = Color(0.99671847, 0.733979, 3.85046e-07, 1)
 light_volumetric_fog_energy = 0.0
 light_bake_mode = 1
 omni_attenuation = 2.0
 
 [node name="StandingLight" type="OmniLight3D" parent="Light" groups=["switchable_lights"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.542206, 1.4880176, 5.3137407)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.435333, 1.5331933, 5.3137407)
 light_color = Color(0.99671847, 0.733979, 3.85046e-07, 1)
 light_volumetric_fog_energy = 0.0
 light_specular = 0.0
@@ -551,52 +1567,72 @@ omni_attenuation = 2.0
 
 [node name="Switch" type="Node" parent="."]
 
-[node name="OutLightSwitch" type="Area3D" parent="Switch"]
+[node name="OutLightSwitch" type="Node3D" parent="Switch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.929848, 0.00797987, 0)
 script = ExtResource("10_mw25s")
 light_group = "switchable_lights"
+interaction_prompt = "   E  toggle lights"
 light_node_path = NodePath("../../Light/OutLight")
 controlled_light_paths = Array[NodePath]([NodePath("../../Light/OutLight")])
 require_bulb = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/OutLightSwitch"]
+[node name="SwitchCollider" type="StaticBody3D" parent="Switch/OutLightSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.04608, 1.7024765, -1.2079347)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/OutLightSwitch/SwitchCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.17894399)
 shape = SubResource("BoxShape3D_utbpp")
 
-[node name="HallSwitch" type="Area3D" parent="Switch"]
+[node name="HallSwitch" type="Node3D" parent="Switch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.929848, 0.00797987, 0)
 script = ExtResource("10_mw25s")
 light_group = "switchable_lights"
+interaction_prompt = "   E  toggle lights"
 light_node_path = NodePath("../../Light/HallLight")
 controlled_light_paths = Array[NodePath]([NodePath("../../Light/HallLight")])
 require_bulb = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/HallSwitch"]
+[node name="SwitchCollider" type="StaticBody3D" parent="Switch/HallSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.688628, 1.7085459, -4.8968654)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/HallSwitch/SwitchCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.17693949)
 shape = SubResource("BoxShape3D_utbpp")
 
-[node name="StoreSwitch" type="Area3D" parent="Switch"]
+[node name="StoreSwitch" type="Node3D" parent="Switch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.929848, 0.00797987, 0)
 script = ExtResource("10_mw25s")
 light_group = "switchable_lights"
+interaction_prompt = "   E  toggle lights"
 light_node_path = NodePath("../../Light/StoreLight")
 controlled_light_paths = Array[NodePath]([NodePath("../../Light/StoreLight")])
 require_bulb = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/StoreSwitch"]
+[node name="SwitchCollider" type="StaticBody3D" parent="Switch/StoreSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.046373, 1.7108579, 2.9596367)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/StoreSwitch/SwitchCollider"]
+transform = Transform3D(0.02495557, 0, -0.9996885, 0, 1, 0, 0.9996885, 0, 0.02495557, -0.13623428, 0, -0.01466918)
 shape = SubResource("BoxShape3D_utbpp")
 
-[node name="StandingLight" type="Area3D" parent="Switch"]
+[node name="StandingLight" type="Node3D" parent="Switch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.929848, 0.00797987, 0)
 script = ExtResource("10_mw25s")
 light_group = "switchable_lights"
+interaction_prompt = "   E  toggle lights"
 light_node_path = NodePath("../../Light/StandingLight")
 controlled_light_paths = Array[NodePath]([NodePath("../../Light/StandingLight")])
 require_bulb = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/StandingLight"]
+[node name="SwitchCollider" type="StaticBody3D" parent="Switch/StandingLight"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.237186, 1.6931789, 5.462577)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Switch/StandingLight/SwitchCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.084041595, 0, 0.31332445)
 shape = SubResource("BoxShape3D_utbpp")
 
 [node name="ChairGrab1" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.690052, 1.2115943, -3.691221)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.239798, 1.2195749, -3.691221)
 script = ExtResource("11_rvs2r")
 has_placement_spot = true
 placement_spot_path = NodePath("../ObjectPlace/ChairPlacement1")
@@ -622,10 +1658,10 @@ shape = SubResource("BoxShape3D_4fjq2")
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.3456745, -0.3306718, -0.11179924)
 
 [node name="StandPos" type="Node3D" parent="ChairGrab1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22434998, 0.3188188, 0.8197677)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22434998, -0.18239057, 0.53227735)
 
 [node name="ChairGrab2" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.109528, 1.2075611, -3.691221)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.820322, 1.2155414, -3.691221)
 script = ExtResource("11_rvs2r")
 has_placement_spot = true
 placement_spot_path = NodePath("../ObjectPlace/ChairPlacement2")
@@ -634,11 +1670,11 @@ placement_spot_path = NodePath("../ObjectPlace/ChairPlacement2")
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.20479584, 0.03999996, -0.13700008)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ChairGrab2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09257507, 0.077178955, -0.09368873)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18382454, -0.106057286, -0.09368873)
 shape = SubResource("BoxShape3D_tcjrq")
 
 [node name="BulbBox" type="RigidBody3D" parent="."]
-transform = Transform3D(-0.029875644, 0, -0.9995536, 0, 1, 0, 0.9995536, 0, -0.029875644, -27.200623, 0.8275821, -3.578661)
+transform = Transform3D(-0.029875644, 0, -0.9995536, 0, 1, 0, 0.9995536, 0, -0.029875644, 25.729227, 0.8355627, -3.578661)
 script = ExtResource("11_rvs2r")
 has_placement_spot = true
 placement_spot_path = NodePath("../ObjectPlace/BulbBoxPlacement")
@@ -712,55 +1748,73 @@ disabled = true
 [node name="BulbModel" parent="BulbBox/Bulb4" instance=ExtResource("13_ldkr4")]
 transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0.044649124, 0.0583601, 0.10636568)
 
+[node name="Water_dispenser" type="RigidBody3D" parent="."]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.72034, 1.5913601, -4.048269)
+script = ExtResource("11_rvs2r")
+has_placement_spot = true
+placement_spot_path = NodePath("../ObjectPlace/WaterdispenserPlacement")
+
+[node name="Sketchfab_Scene" parent="Water_dispenser" instance=ExtResource("54_4558e")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0.07576609, -0.062260866, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Water_dispenser"]
+transform = Transform3D(1, 0, -7.1054274e-15, 0, 1, 0, 7.1054274e-15, 0, 1, 0.07104492, -0.31188965, -0.056274414)
+shape = SubResource("BoxShape3D_4558e")
+
 [node name="ObjectPlace" type="Node" parent="."]
 
 [node name="ChairPlacement1" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -15.509625, 0.5589755, -1.7740185)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 37.421593, 0.5028758, -1.8528694)
 script = ExtResource("13_tqxxy")
 object_name = "ChairGrab1"
 
 [node name="BulbBoxPlacement" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -12.493188, 0.091811135, 3.098)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 40.438034, 0.1543622, 3.0191498)
 script = ExtResource("13_tqxxy")
 object_name = "BulbBox"
 
 [node name="ChairPlacement2" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -15.474168, 0.5589755, -2.806718)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 37.457054, 0.5028758, -2.885569)
+script = ExtResource("13_tqxxy")
+object_name = "ChairGrab2"
+
+[node name="WaterdispenserPlacement" type="Node3D" parent="ObjectPlace"]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 36.059914, 0.844213, -4.5930204)
 script = ExtResource("13_tqxxy")
 object_name = "ChairGrab2"
 
 [node name="Light" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -23.2805, 2.1080873, -0.47850138)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 29.650717, 2.0519872, -0.55735195)
 script = ExtResource("13_tqxxy")
 object_name = "Bulb"
 
 [node name="Light2" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -14.517475, 2.2704744, -4.9000306)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 38.413742, 2.214374, -4.978881)
 script = ExtResource("13_tqxxy")
 object_name = "Bulb2"
 
 [node name="Light3" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -12.207595, 2.199958, 3.783746)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 40.723625, 2.1438575, 3.704895)
 script = ExtResource("13_tqxxy")
 object_name = "Bulb3"
 
 [node name="Light4" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -18.574532, 1.5941002, 5.297118)
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 34.35669, 1.5379996, 5.2182674)
 script = ExtResource("13_tqxxy")
 object_name = "Bulb4"
 
 [node name="KnifePlacement" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.648403, 1.0099471, -4.490426)
+transform = Transform3D(4.371139e-08, 1, -8.742278e-08, 1, -4.371139e-08, 0, -3.821371e-15, -8.742278e-08, -1, 34.323967, 1.0029798, -4.5329976)
 script = ExtResource("13_tqxxy")
 object_name = "Knife"
 
 [node name="PlatePlacement" type="Node3D" parent="ObjectPlace"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.020371, 1.0433823, -1.9738624)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.02907, 0.98737955, -1.7537153)
 script = ExtResource("13_tqxxy")
 object_name = "Plate"
 
 [node name="Nokia_N95" parent="." instance=ExtResource("16_liy57")]
-transform = Transform3D(0.001, 0, 0, 0, 0.0009999998, 0, 0, 0, 0.0009999999, -38.773045, 1.4774283, -4.1701136)
+transform = Transform3D(0.001, 0, 0, 0, 0.0009999998, 0, 0, 0, 0.0009999999, -38.820732, 9.980667, -4.1701136)
 visible = false
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Nokia_N95"]
@@ -769,7 +1823,7 @@ mesh = SubResource("PlaneMesh_liy57")
 skeleton = NodePath("../..")
 
 [node name="Scarecrow" parent="." instance=ExtResource("20_6aqbo")]
-transform = Transform3D(-0.102878906, 0, -1.2959228, 0, 1.3, 0, 1.2959228, 0, -0.102878906, -32.30585, 1.3067707, -9.29907)
+transform = Transform3D(-0.102878906, 0, -1.2959228, 0, 1.3, 0, 1.2959228, 0, -0.102878906, 20.623999, 1.3147511, -9.29907)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="Scarecrow"]
 
@@ -778,7 +1832,10 @@ transform = Transform3D(1, 0, -7.450581e-09, 0, 1, 0, 7.450581e-09, 0, 1, 0, -0.
 shape = SubResource("CapsuleShape3D_6aqbo")
 
 [node name="BathroomDrawer" parent="." instance=ExtResource("24_85lt4")]
-transform = Transform3D(0.3, 0, 5.2453668e-08, 0, 0.3, 0, -5.2453668e-08, 0, 0.3, -14.651188, 1.6680899, 5.1890297)
+transform = Transform3D(0.3, 0, 5.2453668e-08, 0, 0.3, 0, -5.2453668e-08, 0, 0.3, 38.278664, 1.6760702, 5.1890297)
+
+[node name="drawer" parent="BathroomDrawer" index="0"]
+lod_bias = 5.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="BathroomDrawer"]
 
@@ -787,7 +1844,10 @@ transform = Transform3D(0.99999976, 0, -1.1226575e-12, 0, 0.99999976, 0, 1.12265
 shape = SubResource("BoxShape3D_r47aq")
 
 [node name="Bathroomsink" parent="." instance=ExtResource("25_xgstd")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14.942894, 0.014392495, 5.5473914)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 37.986954, 0.022372723, 5.5473914)
+
+[node name="Cube_023" parent="Bathroomsink" index="0"]
+lod_bias = 5.0
 
 [node name="StaticBody3D2" type="StaticBody3D" parent="Bathroomsink"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2933278, 0, -0.22719097)
@@ -797,7 +1857,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26139116, 0.72289187, 0.00
 shape = SubResource("BoxShape3D_rw4oa")
 
 [node name="Bathroomsink2" parent="." instance=ExtResource("25_xgstd")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.303855, 0.014392495, 3.3097053)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 37.62599, 0.022372723, 3.3097053)
+
+[node name="Cube_023" parent="Bathroomsink2" index="0"]
+lod_bias = 5.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="Bathroomsink2"]
 
@@ -806,7 +1869,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14575195, 0.72289187, 0.004
 shape = SubResource("BoxShape3D_rw4oa")
 
 [node name="bed" parent="." instance=ExtResource("26_ttvoq")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -20.124495, 0.06470883, 2.7916148)
+transform = Transform3D(-1, 0, -1.8119498e-07, 0, 1, 0, 1.509958e-07, 0, -1.2, 32.80536, 0.07268858, 2.7916148)
+
+[node name="bed" parent="bed" index="0"]
+lod_bias = 5.0
+gi_lightmap_texel_scale = 3.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="bed"]
 script = ExtResource("26_hfwyp")
@@ -815,11 +1882,11 @@ interaction_label_path = NodePath("../../Control/Sleep")
 wake_position_path = NodePath("../../ProtagonistPos/WakeUpPos")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bed/StaticBody3D"]
-transform = Transform3D(-0.022320852, -0.99975085, -8.9374105e-08, 0.99975085, -0.022320852, 8.740099e-08, -8.9374126e-08, -8.7401e-08, 1, 0.018993378, 0.22976363, -0.045303345)
+transform = Transform3D(-0.022320844, -0.99975085, -8.937796e-08, 0.99975085, -0.022320844, 8.7401e-08, -8.9374126e-08, -8.740099e-08, 1, -0.0087509155, 0.3491839, -0.007990599)
 shape = SubResource("BoxShape3D_ttvoq")
 
 [node name="goat" parent="." instance=ExtResource("27_rw4oa")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.102852, 0, -1.0821167)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.826998, 0.00797987, -0.77124417)
 visible = false
 
 [node name="GoatSound" type="AudioStreamPlayer3D" parent="goat"]
@@ -831,27 +1898,50 @@ script = ExtResource("29_6irsn")
 [node name="Goat Positions" type="Node" parent="."]
 
 [node name="Pos1" type="Node3D" parent="Goat Positions"]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.103, 0, -1.082)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.826849, 0.00797987, -0.77112746)
+
+[node name="Pos2" type="Node3D" parent="Goat Positions"]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 36.710617, 0.11866331, 2.1301298)
 
 [node name="SoundEffects" type="Node" parent="."]
 
 [node name="wind" type="AudioStreamPlayer3D" parent="SoundEffects"]
-transform = Transform3D(0.7531305, 0.65224665, -0.08584161, 0.35771683, -0.2965044, 0.8855077, 0.55211705, -0.6976098, -0.45662612, -49.32553, -18.740665, -15.4032345)
+transform = Transform3D(0.7531305, 0.65224665, -0.08584161, 0.35771683, -0.2965044, 0.8855077, 0.55211705, -0.6976098, -0.45662612, 12.527365, 3.7255898, -15.4032345)
 stream = ExtResource("28_r47aq")
 autoplay = true
 bus = &"SFX"
 script = ExtResource("29_6irsn")
 
+[node name="HotDog_Dissolve" type="AudioStreamPlayer3D" parent="SoundEffects"]
+transform = Transform3D(1, 0, 0, 0, 0.9567019, -0.29106957, 0, 0.29106957, 0.9567019, 34.69082, 1.2073169, -4.458791)
+stream = ExtResource("35_1mrcw")
+bus = &"SFX"
+
+[node name="KnifeCut" type="AudioStreamPlayer3D" parent="SoundEffects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.98651, 1.2301574, -4.490791)
+stream = ExtResource("36_1mrcw")
+bus = &"SFX"
+
+[node name="LightOn" type="AudioStreamPlayer3D" parent="SoundEffects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.929848, 0.1663146, 0)
+stream = ExtResource("35_reh8g")
+bus = &"SFX"
+
+[node name="LightOff" type="AudioStreamPlayer3D" parent="SoundEffects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.929848, 0.1663146, 0)
+stream = ExtResource("36_4558e")
+bus = &"SFX"
+
 [node name="Kitchen" type="Node" parent="."]
 
 [node name="Stove" parent="Kitchen" instance=ExtResource("23_pb36m")]
-transform = Transform3D(-5.2453663e-07, 0, 12, 0, 12, 0, -12, 0, -5.2453663e-07, -20.940578, 0.7014078, -2.1597247)
+transform = Transform3D(-5.2453663e-07, 0, 12, 0, 12, 0, -12, 0, -5.2453663e-07, 31.989273, 0.70938826, -2.1597247)
 
 [node name="Table" parent="Kitchen" instance=ExtResource("22_103ce")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.319899, 0.072999954, -4.346603)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.609955, 0.080979824, -4.346603)
 
 [node name="Sink" parent="Kitchen" instance=ExtResource("21_ro0ie")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -21.229, 0.073, -3.238676)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.70085, 0.080979824, -3.238676)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="Kitchen/Sink"]
 
@@ -867,7 +1957,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08784485, 0.4156878, 0.644
 shape = SubResource("BoxShape3D_pb36m")
 
 [node name="cutlery(spoon plate)" parent="Kitchen" instance=ExtResource("32_bpk3j")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -17.992563, 1.0413176, -4.4765368)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 34.937286, 0.98614407, -4.4765368)
 
 [node name="Hotdog" type="RigidBody3D" parent="Kitchen/cutlery(spoon plate)"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26029205, 0.063349724, 0.014865398)
@@ -887,7 +1977,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.265213, 0.026378155, -0.011
 shape = SubResource("BoxShape3D_yhpmq")
 
 [node name="Plate" type="RigidBody3D" parent="Kitchen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.955, 0.987, -4.513)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.974854, 0.99498034, -4.513)
+collision_mask = 3
 script = ExtResource("38_o4j5v")
 has_placement_spot = true
 placement_spot_path = NodePath("../../ObjectPlace/PlatePlacement")
@@ -910,21 +2001,27 @@ transform = Transform3D(0.09, 0, 0, 0, 0.013445756, 0.03955109, 0, -0.08898996, 
 visible = false
 
 [node name="Knife" type="RigidBody3D" parent="Kitchen"]
-transform = Transform3D(-4.371139e-08, 1, 0, 1, 4.371139e-08, 8.742278e-08, 8.742278e-08, 3.821371e-15, -1, -18.648403, 1.039681, -4.490426)
+transform = Transform3D(-4.371139e-08, 1, 0, 1, 4.371139e-08, 8.742278e-08, 8.742278e-08, 3.821371e-15, -1, 34.28145, 1.0313749, -4.490426)
 script = ExtResource("11_rvs2r")
 placement_spot_path = NodePath("../ObjectPlace/KnifePlacement")
 placement_distance_threshold = 0.3
 
 [node name="KnifeModel" parent="Kitchen/Knife" instance=ExtResource("40_y55j0")]
+transform = Transform3D(1, 3.3407487e-22, 0, 3.3407487e-22, 1, 0, 0, 0, 1, -0.04029149, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Kitchen/Knife"]
-transform = Transform3D(1, 3.3407487e-22, 0, 3.3407487e-22, 1, 0, 0, 0, 1, 0.055992007, 0.011680603, 0)
+transform = Transform3D(1, 3.3407487e-22, 0, 3.3407487e-22, 1, 0, 0, 0, 1, 0.022270441, 0.011680603, -0.02780819)
 shape = SubResource("BoxShape3D_ldkr4")
 
-[node name="Apple1" type="RigidBody3D" parent="Kitchen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.026365, 0.97272754, -4.5478225)
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Kitchen/Knife"]
+transform = Transform3D(1, 3.3407487e-22, 0, 3.3407487e-22, 1, 0, 0, 0, 1, 0.022270441, 0.011680603, -0.02780819)
+shape = SubResource("BoxShape3D_ldkr4")
+
+[node name="Apple1" type="RigidBody3D" parent="Kitchen" node_paths=PackedStringArray("slice_sound")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.90349, 0.9807081, -4.5478225)
 script = ExtResource("plate_gd")
 sliced_apple_path = NodePath("../Plate/slicedApple")
+slice_sound = NodePath("../../SoundEffects/KnifeCut")
 
 [node name="AppleModel" parent="Kitchen/Apple1" instance=ExtResource("38_ct2tn")]
 transform = Transform3D(0.07, 0, 0, 0, 0.07, 0, 0, 0, 0.07, 0, 0, 0)
@@ -933,26 +2030,79 @@ transform = Transform3D(0.07, 0, 0, 0, 0.07, 0, 0, 0, 0.07, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.011465073, 0.06894934, 0.00618124)
 shape = SubResource("BoxShape3D_ldkr4")
 
-[node name="Apple2" type="RigidBody3D" parent="Kitchen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.883173, 0.97272754, -4.437764)
+[node name="Apple2" type="RigidBody3D" parent="Kitchen" node_paths=PackedStringArray("slice_sound")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.046677, 0.9807081, -4.437764)
 script = ExtResource("plate_gd")
 sliced_apple_path = NodePath("../Plate/slicedApple2")
+slice_sound = NodePath("../../SoundEffects/KnifeCut")
 
 [node name="AppleModel2" parent="Kitchen/Apple2" instance=ExtResource("38_ct2tn")]
 transform = Transform3D(0.07, 0, 0, 0, 0.07, 0, 0, 0, 0.07, 0, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Kitchen/Apple2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012937546, 0.063624024, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012937546, 0.0785712, -0.008346081)
 shape = SubResource("BoxShape3D_ldkr4")
 
 [node name="Goat Despawn Points" type="Node" parent="."]
 
 [node name="DePos1" type="Area3D" parent="Goat Despawn Points"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.32316, 0.46575642, -1.6983583)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.073387, 0.47373724, 0.068929434)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Goat Despawn Points/DePos1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56331444, -0.12655652, -0.05424297)
 shape = SubResource("BoxShape3D_qlma2")
+
+[node name="JumpscareFarmer" type="Area3D" parent="Goat Despawn Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.113182, 0.47373724, 0.082248926)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Goat Despawn Points/JumpscareFarmer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037109375, 0, 0)
+shape = SubResource("BoxShape3D_qlma2")
+
+[node name="FarmerSound" type="AudioStreamPlayer3D" parent="Goat Despawn Points/JumpscareFarmer"]
+unit_size = 1.0
+max_distance = 20.0
+
+[node name="spawnpos" type="Node3D" parent="Goat Despawn Points/JumpscareFarmer"]
+transform = Transform3D(-0.99999994, 0, 8.742277e-08, 0, 1, 0, -8.742277e-08, 0, -0.99999994, 0.6259384, 0, 0)
+
+[node name="DePos2" type="Node3D" parent="Goat Despawn Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.496536, 1.4786377, 3.6593208)
+
+[node name="Debug" parent="." instance=ExtResource("46_ww6lu")]
+visible = false
+
+[node name="DebugSaveLoader" type="Node" parent="."]
+script = ExtResource("47_584by")
+
+[node name="SaveManager" type="Node" parent="."]
+script = ExtResource("48_v7uyc")
+
+[node name="PreDreamManager" parent="." instance=ExtResource("50")]
+unique_name_in_owner = true
+
+[node name="SleepParalysisManager" parent="." instance=ExtResource("50_nlhev")]
+
+[node name="CreepyFigurePos" type="Node3D" parent="SleepParalysisManager"]
+transform = Transform3D(0.9782781, 0, 0.20729709, 0, 1, 0, -0.20729709, 0, 0.9782781, 31.214893, 0.31299353, 2.142792)
+
+[node name="CreepyFigurePos2" type="Node3D" parent="SleepParalysisManager"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 34.58339, 0.31299353, 4.205415)
+
+[node name="Time" type="Label" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="mouse_entered" from="Control/MobileUI/JoypadBg/JoypadThumb" to="Control/MobileUI" method="_on_joypad_thumb_mouse_entered"]
 [connection signal="pressed" from="Control/MobileUI/InteractIcon/InteractButton" to="Control/MobileUI" method="_on_interact_button_pressed"]
 [connection signal="pressed" from="Control/MobileUI/PhoneIcon/PhoneButton" to="Control/MobileUI" method="_on_interact_button_pressed"]
+
+[editable path="BathroomDrawer"]
+[editable path="Bathroomsink"]
+[editable path="Bathroomsink2"]
+[editable path="bed"]

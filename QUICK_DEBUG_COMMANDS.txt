@@ -1,0 +1,142 @@
+================================================================================
+                    PROJECT HORROR - DEBUG COMMANDS QUICK REFERENCE
+================================================================================
+
+TOGGLE DEBUG MENU
+  Press: F2 (in-game)
+  Then click "Task X" buttons to load any checkpoint instantly
+
+================================================================================
+SAVE CHECKPOINTS (Run these in Godot Console)
+================================================================================
+
+Save current state as Task 0 checkpoint:
+  get_node('/root/GameScene/DebugSaveLoader').save_task_checkpoint(0)
+
+Save current state as Task 3 checkpoint:
+  get_node('/root/GameScene/DebugSaveLoader').save_task_checkpoint(3)
+
+Save ALL tasks at once (creates task_0.tres through task_6.tres):
+  get_node('/root/GameScene/DebugSaveLoader').save_all_task_checkpoints()
+
+================================================================================
+LOAD CHECKPOINTS (Run these in Godot Console)
+================================================================================
+
+Load Task 0:
+  get_node('/root/GameScene/DebugSaveLoader').load_task_checkpoint(0)
+
+Load Task 2:
+  get_node('/root/GameScene/DebugSaveLoader').load_task_checkpoint(2)
+
+Load Task 5:
+  get_node('/root/GameScene/DebugSaveLoader').load_task_checkpoint(5)
+
+================================================================================
+INFORMATION COMMANDS
+================================================================================
+
+List all available checkpoints:
+  get_node('/root/GameScene/DebugSaveLoader').list_available_checkpoints()
+
+Print detailed checkpoint info:
+  get_node('/root/GameScene/DebugSaveLoader').print_checkpoint_info()
+
+Get size of Task 3 checkpoint:
+  get_node('/root/GameScene/DebugSaveLoader').get_checkpoint_size(3)
+
+================================================================================
+CLEANUP COMMANDS
+================================================================================
+
+Delete Task 2 checkpoint:
+  get_node('/root/GameScene/DebugSaveLoader').delete_task_checkpoint(2)
+
+Delete ALL checkpoints:
+  get_node('/root/GameScene/DebugSaveLoader').delete_all_checkpoints()
+
+================================================================================
+TYPICAL WORKFLOW
+================================================================================
+
+1. FIRST TIME SETUP:
+   - Play game to desired task
+   - Open console (View → Toggle Console or Ctrl+`)
+   - Run: get_node('/root/GameScene/DebugSaveLoader').save_task_checkpoint(X)
+   - Repeat for each task you want to debug
+
+2. QUICK SETUP (All Tasks):
+   - Run: get_node('/root/GameScene/DebugSaveLoader').save_all_task_checkpoints()
+   - Wait for completion
+
+3. DEBUGGING:
+   - Make code changes
+   - Reload scene (F5 or Scene → Reload Current Scene)
+   - Press F2 to open debug menu
+   - Click "Task X" button to jump to that task
+   - Test your changes
+
+4. REPEAT:
+   - Make more changes
+   - Reload
+   - Click task button again
+   - Test
+
+================================================================================
+SHORTCUT ALIASES (For faster typing in console)
+================================================================================
+
+# Copy-paste these into console for quick access:
+
+# Save current task
+var dl = get_node('/root/GameScene/DebugSaveLoader')
+dl.save_task_checkpoint(0)  # Change 0 to desired task
+
+# Load task
+dl.load_task_checkpoint(0)  # Change 0 to desired task
+
+# List all
+dl.print_checkpoint_info()
+
+================================================================================
+TASKS AVAILABLE
+================================================================================
+
+Task 0: Explore your new House
+Task 1: Arrange things inside your House
+Task 2: Take Bulbs from Box and Attach it to Lamps
+Task 3: Take Phone (F1) and Inform your friend
+Task 4: Have your Dinner
+Task 5: Prepare Your Dinner (Apple)
+Task 6: Time to Sleep
+
+================================================================================
+CHECKPOINT FILES LOCATION
+================================================================================
+
+Windows:
+  %APPDATA%/Godot/app_userdata/Project_Horror/saves/task_X.tres
+
+Linux:
+  ~/.local/share/godot/app_userdata/Project_Horror/saves/task_X.tres
+
+macOS:
+  ~/Library/Application Support/Godot/app_userdata/Project_Horror/saves/task_X.tres
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Q: "DebugSaveLoader not found" error
+A: Make sure DebugSaveLoader node is added to GameScene
+
+Q: Buttons don't appear in debug menu
+A: Press F2 to toggle menu visibility, buttons load at startup
+
+Q: "Checkpoint file not found" error
+A: Create checkpoint first with save_task_checkpoint(X)
+
+Q: Game state doesn't restore properly
+A: Check console for errors, some objects may need custom save methods
+
+================================================================================

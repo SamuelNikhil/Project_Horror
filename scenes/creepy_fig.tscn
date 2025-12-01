@@ -1,0 +1,181 @@
+[gd_scene load_steps=7 format=3 uid="uid://cgbaaajuv7cpn"]
+
+[ext_resource type="PackedScene" uid="uid://d3203hteqw7yb" path="res://assets/CreepyFigure/CreepyFig.glb" id="1_gqbay"]
+
+[sub_resource type="Animation" id="Animation_vgarw"]
+resource_name = "HeadTurn"
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:mixamorig_LeftArm")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0.5721014, -0.0023386092, -0.061542872, 0.81786734)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:mixamorig_RightArm")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.5919879, 0.00028763295, 0.07783285, 0.8021797)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:mixamorig_Head")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, -5.5917773e-09, 0, 0, 1, 1, 1, 1.940303e-09, 0.40706348, 8.61298e-09, 0.9133999)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:mixamorig_Spine")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, -0.06023699, 0, 0, 0.9981841)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:mixamorig_RightForeArm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0.014300131, -0.0016598809, -0.11528953, 0.9932276)
+
+[sub_resource type="Animation" id="Animation_6j581"]
+length = 0.001
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:mixamorig_LeftArm")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0.5721014, -0.0023386092, -0.061542872, 0.81786734)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:mixamorig_RightArm")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.5919879, 0.00028763295, 0.07783285, 0.8021797)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:mixamorig_Head")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, -5.5917773e-09, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:mixamorig_Spine")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, -0.06023699, 0, 0, 0.9981841)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:mixamorig_RightForeArm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0.014300131, -0.0016598809, -0.11528953, 0.9932276)
+
+[sub_resource type="Animation" id="Animation_3ohc0"]
+resource_name = "Idle"
+loop_mode = 2
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:mixamorig_LeftArm")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0.5721015, -0.0023386066, -0.061542865, 0.8178673)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:mixamorig_RightArm")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.5919879, 0.00028763223, 0.07783285, 0.8021797)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:mixamorig_Head")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, -5.5917773e-09, 0, 0, 1, 1, 1, 0.11161634, 0, 0, 0.99375135)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:mixamorig_Spine")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, -0.060236994, 0, 0, 0.99818414)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:mixamorig_RightForeArm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0.014300132, -0.001659881, -0.11528954, 0.99322766)
+
+[sub_resource type="Animation" id="Animation_lrrmo"]
+resource_name = "Peak"
+length = 0.5
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:mixamorig_Spine")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, -0.06023699, 0, 0, 0.9981841, 0.16, 1, -0.059830934, -0.006982471, 0.11570616, 0.9914553, 0.3, 1, -0.058628853, -0.013825784, 0.2291064, 0.97153574, 0.5, 1, -0.057844486, -0.016808117, 0.27852637, 0.9585377)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:mixamorig_LeftArm")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.5721016, -0.0023386043, -0.06154286, 0.8178673)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:mixamorig_RightArm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.5919879, 0.00028763176, 0.07783285, 0.8021797)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:mixamorig_RightForeArm")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0.014300131, -0.0016598809, -0.11528953, 0.9932276, 0.16, 1, -0.66252506, -0.07537409, -0.16427444, 0.72690666, 0.3, 1, 0.79875857, -0.22763723, 0.35384008, -0.43007356)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:mixamorig_Head")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, -5.5917773e-09, 0, 0, 1, 0.5, 1, -4.9510556e-09, 8.222844e-09, 0.46479586, 0.8854179)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_gbfsq"]
+_data = {
+&"HeadTurn": SubResource("Animation_vgarw"),
+&"Idle": SubResource("Animation_3ohc0"),
+&"Peak": SubResource("Animation_lrrmo"),
+&"RESET": SubResource("Animation_6j581")
+}
+
+[node name="CreepyFig" instance=ExtResource("1_gqbay")]
+
+[node name="Skeleton3D" parent="." index="0"]
+bones/2/rotation = Quaternion(-0.060236994, 0, 0, 0.99818414)
+bones/6/scale = Vector3(1, 1, 1)
+bones/9/rotation = Quaternion(0.5721015, -0.0023386066, -0.061542865, 0.8178673)
+bones/9/scale = Vector3(0.9999998, 1.0000001, 0.9999996)
+bones/33/rotation = Quaternion(0.5919879, 0.00028763223, 0.07783285, 0.8021797)
+bones/33/scale = Vector3(0.99999994, 1, 0.9999994)
+bones/34/rotation = Quaternion(0.014300132, -0.001659881, -0.11528954, 0.99322766)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1"]
+libraries = {
+&"": SubResource("AnimationLibrary_gbfsq")
+}
