@@ -29,12 +29,10 @@ func _ready():
 		mod_color.a = 0.0
 		open_close.modulate = mod_color
 	# Connect to mobile input interact signal if available
-	var mobile_ui = get_tree().root.get_node_or_null("GameScene/Control/MobileUI")
-	if mobile_ui and mobile_ui.has_signal("interact_pressed"):
-		mobile_ui.interact_pressed.connect(_on_interact_pressed)
+	# Mobile input logic removed
 	
 	# Find protagonist and get rayTarget
-	protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
+	protagonist = owner.get_node_or_null("Protagonist")
 	if protagonist:
 		ray_target = protagonist.get_node_or_null("Camera3D/RayTarget")
 	
@@ -54,11 +52,6 @@ func _show_interaction_prompt():
 func _hide_interaction_prompt():
 	# Hide interaction prompt
 	_fade_label(open_close, 0.0)
-
-func _on_interact_pressed():
-	# Handle mobile interaction
-	if player_in_area:
-		_interact()
 
 func _input(event):
 	# Handle PC interaction with 'E' key

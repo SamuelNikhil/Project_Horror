@@ -5,45 +5,105 @@ extends StaticBody3D
 @export var wake_position_path: NodePath
 @export var interaction_prompt: String = "Left Click to sleep"
 
-@onready var sleep_position: Node3D = get_node_or_null(sleep_position_path)
-@onready var mobile_ui = get_tree().root.get_node_or_null("GameScene/Control/MobileUI")
-@onready var protagonist: CharacterBody3D = get_tree().root.get_node_or_null("GameScene/Protagonist")
-@onready var wake_position: Node3D = get_node_or_null(wake_position_path)
-@onready var task_manager = get_tree().root.get_node_or_null("GameScene/TaskManager")
-@onready var cine_cams = get_tree().root.get_node_or_null("GameScene/Cine_Cams")
+# Node references - initialized safely
+var sleep_position: Node3D
+var protagonist: CharacterBody3D
+var wake_position: Node3D
+var task_manager: Node
+var cine_cams: Node
 
 var interaction_label: Label = null
 var ray_target: RayCast3D = null
 var player_in_range: bool = false
 var _label_tween: Tween = null
 var player_sleeping: bool = false
+var disable_wake_up: bool = false
 
 func _ready():
-	if interaction_label_path != NodePath():
-		interaction_label = get_node_or_null(interaction_label_path)
+	# Initialize node references safely
+	_initialize_node_references()
+
+	# Validate scene structure
+	if not _validate_scene_structure():
+		push_warning("SleepSystem: Scene validation incomplete. Some features may not work.")
+
+	# Setup interaction label
 	if interaction_label:
 		interaction_label.text = interaction_prompt
 		interaction_label.visible = false
 		var modulate: Color = interaction_label.modulate
 		modulate.a = 0.0
 		interaction_label.modulate = modulate
-	
+
+	# Mobile input logic removed
+
+	set_physics_process(true)
+
+func _initialize_node_references() -> void:
+	"""Initialize all node references safely with null checks"""
+	# Get sleep position (required)
+	sleep_position = get_node_or_null(sleep_position_path)
 	if not sleep_position:
-		push_warning("Sleep position path is not set on %s" % name)
-	if not wake_position:
-		push_warning("Wake position path is not set on %s" % name)
-	
-	if protagonist:
+		push_error("SleepSystem: Sleep position not found at %s. Sleep functionality will not work." % sleep_position_path)
+
+	# Get protagonist (required)
+	protagonist = owner.get_node_or_null("Protagonist")
+	if not protagonist:
+		push_error("SleepSystem: Protagonist not found in scene tree. Sleep functionality will not work.")
+	else:
+		# Get ray target from protagonist
 		ray_target = protagonist.get_node_or_null("Camera3D/RayTarget")
 		if not ray_target:
-			push_warning("RayTarget not found on protagonist. Bed interaction will not work.")
+			push_warning("SleepSystem: RayTarget not found on protagonist. Bed interaction will not work.")
+
+	# Get wake position (optional but recommended)
+	wake_position = get_node_or_null(wake_position_path)
+	if not wake_position:
+		push_warning("SleepSystem: Wake position not found at %s. Will use sleep position for wake-up." % wake_position_path)
+
+	# Get task manager (optional)
+	task_manager = owner.get_node_or_null("TaskManager")
+	if not task_manager:
+		push_warning("SleepSystem: TaskManager not found. Task-based sleep sequences will not work.")
+
+	# Get cinematic cameras (optional)
+	cine_cams = owner.get_node_or_null("Cine_Cams")
+	if not cine_cams:
+		push_warning("SleepSystem: Cine_Cams not found. Sleep cutscenes will not work.")
+
+	# Get interaction label (optional)
+	if interaction_label_path != NodePath():
+		interaction_label = get_node_or_null(interaction_label_path)
+		if not interaction_label:
+			push_warning("SleepSystem: Interaction label not found at %s. UI prompts will not display." % interaction_label_path)
+
+func _validate_scene_structure() -> bool:
+	"""Validate that all required nodes are present in the scene"""
+	var validation_errors: Array[String] = []
+	var is_valid: bool = true
+
+	# Check required nodes
+	if not sleep_position:
+		validation_errors.append("Sleep position is required but not found")
+		is_valid = false
+
+	if not protagonist:
+		validation_errors.append("Protagonist is required but not found")
+		is_valid = false
+
+	if not ray_target:
+		validation_errors.append("RayTarget is required but not found on protagonist")
+		is_valid = false
+
+	# Log validation results
+	if not is_valid:
+		push_error("SleepSystem: Scene validation failed:")
+		for error in validation_errors:
+			push_error("  - %s" % error)
 	else:
-		push_warning("Protagonist not found in scene tree. Bed interaction will not work.")
-	
-	if mobile_ui and mobile_ui.has_signal("interact_pressed"):
-		mobile_ui.interact_pressed.connect(_on_interact_pressed)
-	
-	set_physics_process(true)
+		print("SleepSystem: Scene validation passed")
+
+	return is_valid
 
 func _physics_process(_delta: float) -> void:
 	_update_detection()
@@ -58,10 +118,10 @@ func _on_interact_pressed() -> void:
 func _update_detection() -> void:
 	var was_in_range := player_in_range
 	player_in_range = false
-	
+
 	if not ray_target:
 		return
-	
+
 	ray_target.force_raycast_update()
 	if ray_target.is_colliding():
 		var collider: Node = ray_target.get_collider()
@@ -71,13 +131,13 @@ func _update_detection() -> void:
 				player_in_range = true
 				break
 			current = current.get_parent()
-	
+
 	if _is_player_holding_object():
 		if was_in_range:
 			_hide_interaction_prompt()
 		player_in_range = false
 		return
-	
+
 	if player_in_range and not was_in_range and not player_sleeping:
 		_show_interaction_prompt()
 	elif was_in_range and not player_in_range:
@@ -85,29 +145,20 @@ func _update_detection() -> void:
 
 func _handle_interaction_request() -> void:
 	if not protagonist:
+		push_warning("SleepSystem: Cannot handle interaction - protagonist not found")
 		return
 
 	# Check if sleep paralysis is active - prevent wake-up
 	if cine_cams and "sleep_paralysis_active" in cine_cams and cine_cams.sleep_paralysis_active:
-		print("Cannot wake up - sleep paralysis is active")
 		return
 
 	if player_sleeping:
-		# Check if dream sequence is active - wake from dream instead of normal sleep
-		var dream_manager = get_tree().root.get_node_or_null("GameScene/PreDreamManager")
-		if dream_manager and dream_manager.dream_active:
-			# Check if we're still in eye opening phase (before dream exploration)
-			if dream_manager.has_method("is_eye_opening_phase") and dream_manager.is_eye_opening_phase():
-				# Don't allow wake up during eye opening - must wait 5 seconds
-				print("Cannot wake up yet - eye opening sequence in progress")
-				return
-			else:
-				# Wake from dream - allow movement
-				dream_manager._wake_from_dream()
-				return
-		else:
-			# Normal wake up
-			_wake_player()
+		# Prevent wake-up if disabled (Task 6 sleep sequence)
+		if disable_wake_up:
+			return
+
+		# Normal wake up
+		_wake_player()
 		return
 
 	if player_in_range and not _is_player_holding_object():
@@ -118,7 +169,12 @@ func _handle_interaction_request() -> void:
 			_put_player_to_sleep()
 
 func _tp_player_and_start_cutscene() -> void:
-	if not protagonist or not sleep_position:
+	if not protagonist:
+		push_warning("SleepSystem: Cannot start cutscene - protagonist not found")
+		return
+
+	if not sleep_position:
+		push_warning("SleepSystem: Cannot start cutscene - sleep position not found")
 		return
 
 	var sleep_transform := sleep_position.global_transform
@@ -138,12 +194,26 @@ func _tp_player_and_start_cutscene() -> void:
 	_hide_interaction_prompt()
 	player_in_range = false
 
+	# Disable wake-up interactions during sleep sequence (until 1:11am label fades out)
+	disable_wake_up = true
+
+	# Disable grab input to prevent re-interaction during sleep cutscene
+	if protagonist:
+		protagonist.can_grab = false
+
 	# Start the sleep cutscene after TP
 	if cine_cams and cine_cams.has_method("start_sleep_cutscene_sequence"):
 		cine_cams.start_sleep_cutscene_sequence()
+	else:
+		push_warning("SleepSystem: Cannot start sleep cutscene - cine_cams not found or missing method")
 
 func _put_player_to_sleep() -> void:
-	if not protagonist or not sleep_position:
+	if not protagonist:
+		push_warning("SleepSystem: Cannot put player to sleep - protagonist not found")
+		return
+
+	if not sleep_position:
+		push_warning("SleepSystem: Cannot put player to sleep - sleep position not found")
 		return
 
 	var sleep_transform := sleep_position.global_transform
@@ -165,6 +235,7 @@ func _put_player_to_sleep() -> void:
 
 func _wake_player() -> void:
 	if not protagonist:
+		push_warning("SleepSystem: Cannot wake player - protagonist not found")
 		return
 
 	var target_transform: Transform3D
@@ -173,6 +244,7 @@ func _wake_player() -> void:
 	elif sleep_position:
 		target_transform = sleep_position.global_transform
 	else:
+		push_warning("SleepSystem: Cannot wake player - no wake or sleep position available")
 		return
 
 	protagonist.velocity = Vector3.ZERO
@@ -191,6 +263,22 @@ func _wake_player() -> void:
 	_hide_interaction_prompt()
 	player_in_range = false
 
+	# Check if sleep paralysis was active and enable water dispenser
+	if disable_wake_up == false:  # This was just reset to false after sleep paralysis
+		_enable_water_dispenser_after_sleep_paralysis()
+
+func _enable_water_dispenser_after_sleep_paralysis() -> void:
+	"""Enable water dispenser interaction after sleep paralysis ends"""
+	var water_dispenser = get_tree().current_scene.get_node_or_null("Water_dispenser")
+	if not water_dispenser:
+		return
+
+	# Try to find child script with enable_interaction method
+	for child in water_dispenser.get_children():
+		if child.has_method("enable_interaction"):
+			child.enable_interaction()
+			return
+
 func _show_interaction_prompt() -> void:
 	if interaction_label:
 		interaction_label.text = interaction_prompt
@@ -203,11 +291,11 @@ func _hide_interaction_prompt() -> void:
 func _fade_label(label: Label, target_alpha: float, duration: float = 0.2) -> void:
 	if not label:
 		return
-	
+
 	var alpha: float = clamp(target_alpha, 0.0, 1.0)
 	if _label_tween and _label_tween.is_running():
 		_label_tween.kill()
-	
+
 	label.visible = true
 	var tween: Tween = create_tween()
 	_label_tween = tween

@@ -6,8 +6,7 @@ extends StaticBody3D
 @export var interaction_prompt: String = "Left Click to sit"
 
 @onready var sit_position: Node3D = get_node_or_null(sit_position_path)
-@onready var mobile_ui = get_tree().root.get_node_or_null("GameScene/Control/MobileUI")
-@onready var protagonist: CharacterBody3D = get_tree().root.get_node_or_null("GameScene/Protagonist")
+@onready var protagonist: CharacterBody3D = owner.get_node_or_null("Protagonist")
 @onready var stand_position: Node3D = get_node_or_null(stand_position_path)
 
 var interaction_label: Label = null
@@ -44,8 +43,7 @@ func _ready():
 	else:
 		push_warning("Protagonist not found in scene tree. Chair interaction will not work.")
 	
-	if mobile_ui and mobile_ui.has_signal("interact_pressed"):
-		mobile_ui.interact_pressed.connect(_on_interact_pressed)
+	# Mobile input logic removed
 	
 	# Disable collision if plate is not placed
 	if not _is_plate_placed():
@@ -204,7 +202,7 @@ func _is_player_holding_object() -> bool:
 
 func _is_plate_placed() -> bool:
 	# Find the plate node in the scene
-	var plate = get_tree().root.get_node_or_null("GameScene/Kitchen/Plate")
+	var plate = owner.get_node_or_null("Kitchen/Plate")
 	if not plate:
 		return false
 	

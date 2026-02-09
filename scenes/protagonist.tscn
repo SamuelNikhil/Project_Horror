@@ -1,19 +1,237 @@
-[gd_scene load_steps=6 format=3 uid="uid://ejda6xf7od1n"]
+[gd_scene load_steps=11 format=3 uid="uid://ejda6xf7od1n"]
 
 [ext_resource type="Script" uid="uid://d13duus4ii0ip" path="res://scripts/protagonist.gd" id="1_bjexo"]
 [ext_resource type="PackedScene" uid="uid://cigw2mjq0oabu" path="res://scenes/chara.tscn" id="2_bjexo"]
 [ext_resource type="AudioStream" uid="uid://cxgc3whkc0yev" path="res://music/Player/footsteps-sound-effect.ogg" id="3_ijdgc"]
 [ext_resource type="AudioStream" uid="uid://dcmmimwwbpr3n" path="res://music/Player/fast-running-footsteps-sound-effect.ogg" id="4_ed3qw"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3xw7"]
-radius = 0.3671875
-height = 1.5445312
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ed3qw"]
+radius = 0.34326172
+height = 1.7426758
+
+[sub_resource type="Animation" id="Animation_nk5ii"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D:current")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 3.1415927, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D:projection")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Camera3D:fov")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [80.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Camera3D:scale")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.99999994, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_ed3qw"]
+resource_name = "sleepParalysis_Wake"
+length = 5.0
+capture_included = true
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D:current")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D:projection")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2.22, 3, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 2,
+"values": [Vector3(0, 3.1415927, 0), Vector3(0, 3.1415927, 0), Vector3(0, 2.268928, 0), Vector3(0, 3.1415927, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_20oud"]
+resource_name = "wakeUp"
+length = 5.0
+capture_included = true
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D:current")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D:projection")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2.5, 5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 2,
+"values": [Vector3(0, 3.1415927, 0), Vector3(0, 2.6179419, 0), Vector3(0, 3.1415927, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_qw8m1"]
+resource_name = "sleep_jumpscare"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D:current")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [true, true, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D:fov")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [75.0, 75.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 3.1415927, 0), Vector3(0, 1.9801286, 0), Vector3(0, 1.9801286, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Camera3D:scale")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(1, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.99999994, 1, 1), Vector3(0.99999994, 1, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Camera3D:projection")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_qw8m1"]
+_data = {
+&"RESET": SubResource("Animation_nk5ii"),
+&"sleepParalysis_Wake": SubResource("Animation_ed3qw"),
+&"sleep_jumpscare": SubResource("Animation_qw8m1"),
+&"wakeUp": SubResource("Animation_20oud")
+}
 
 [node name="Protagonist" type="CharacterBody3D"]
 script = ExtResource("1_bjexo")
 
 [node name="Camera3D" type="Camera3D" parent="." groups=["player_camera"]]
-transform = Transform3D(-0.9999556, 0, -0.009424627, 0, 1, 0, 0.009424627, 0, -0.9999556, 0, 1.7057017, 0.35054582)
+transform = Transform3D(-0.99999994, 0, -8.742278e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0, 1.7057017, 0.35054582)
+current = true
 fov = 80.0
 near = 0.001
 
@@ -55,10 +273,6 @@ bones/29/rotation = Quaternion(-0.042813387, 0.0867771, -0.0039461064, 0.9952995
 bones/30/rotation = Quaternion(0.46428064, 0.09865593, -0.07748763, 0.876759)
 bones/31/rotation = Quaternion(0.391623, 0.08620397, -0.022179594, 0.9158103)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0005469322, 0.8708759, -0.008093119)
-shape = SubResource("CapsuleShape3D_l3xw7")
-
 [node name="Walk" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("3_ijdgc")
 bus = &"SFX"
@@ -66,5 +280,14 @@ bus = &"SFX"
 [node name="Run" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("4_ed3qw")
 bus = &"SFX"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8355615, 0)
+shape = SubResource("CapsuleShape3D_ed3qw")
+
+[node name="PlayerCam" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_qw8m1")
+}
 
 [editable path="Model"]

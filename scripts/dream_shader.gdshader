@@ -9,8 +9,8 @@ uniform float freeze_chance : hint_range(0.0, 0.1) = 0.02;
 uniform float freeze_duration : hint_range(0.1, 1.0) = 0.2;
 
 void fragment() {
-    vec2 uv = SCREEN_UV;
-    vec4 color = textureLod(SCREEN_TEXTURE, uv, 0.0);
+    vec2 uv = UV;
+    vec4 color = textureLod(SCREEN_TEXTURE, SCREEN_UV, 0.0);
     
     // Calculate radial distance from center (0 at center, 1 at corners)
     float center_distance = length(uv - 0.5) * sqrt(2.0); // sqrt(2) to make corners = 1.0
@@ -22,8 +22,8 @@ void fragment() {
     
     // Chromatic aberration (subtle RGB separation) - modulated by radial mask
     vec2 aberration_offset = vec2(aberration_strength, 0.0) * radial_mask * 2.0; // Amplified
-    color.r = textureLod(SCREEN_TEXTURE, uv - aberration_offset, 0.0).r;
-    color.b = textureLod(SCREEN_TEXTURE, uv + aberration_offset, 0.0).b;
+    color.r = textureLod(SCREEN_TEXTURE, SCREEN_UV - aberration_offset, 0.0).r;
+    color.b = textureLod(SCREEN_TEXTURE, SCREEN_UV + aberration_offset, 0.0).b;
     
     // Pulsing vignette - modulated by radial mask
     float vignette_pulse = sin(time * vignette_pulse_speed) * 0.1 + 0.9;
@@ -36,7 +36,7 @@ void fragment() {
     float noise = fract(sin(dot(uv + time, vec2(12.9898, 78.233))) * 43758.5453);
     if (noise < freeze_chance * radial_mask * 2.0) {
         // Create freeze by sampling from a slightly earlier time
-        vec4 frozen_color = textureLod(SCREEN_TEXTURE, uv, 0.0);
+        vec4 frozen_color = textureLod(SCREEN_TEXTURE, SCREEN_UV, 0.0);
         color = mix(color, frozen_color, freeze_duration * radial_mask * 1.5);
     }
     

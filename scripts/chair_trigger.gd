@@ -1,9 +1,10 @@
 extends Area3D
 class_name ChairTrigger
 
-@onready var protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
+@onready var protagonist = owner.get_node_or_null("Protagonist")
+@onready var area_3d: Area3D = $Area3D
 @onready var ray_target = protagonist.get_node("Camera3D/RayTarget") if protagonist else null
-@onready var interact_label = get_tree().root.get_node_or_null("GameScene/Control/Interact")
+@onready var interact_label = owner.get_node_or_null("Control/Interact")
 
 var player_in_area = false
 
@@ -16,12 +17,8 @@ func _physics_process(_delta: float) -> void:
 	
 	# Handle interact input
 	if player_in_area:
-		var interact_pressed = Input.is_action_just_pressed("interact")
-		var mobile_requested = protagonist and protagonist.mobile_interact_requested
-		if interact_pressed or mobile_requested:
+		if Input.is_action_just_pressed("interact"):
 			_interact()
-			if protagonist:
-				protagonist.mobile_interact_requested = false
 
 func _update_chair_detection() -> void:
 	if not ray_target.is_colliding():

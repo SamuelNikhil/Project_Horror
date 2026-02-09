@@ -16,10 +16,9 @@ extends Node3D
 @export var bulb_detection_radius: float = 0.5  ## Radius to check for bulb placement
 
 @onready var light_node: Node3D = get_node_or_null(light_node_path)
-@onready var mobile_ui = get_tree().root.get_node_or_null("GameScene/Control/MobileUI")
-@onready var interact_label: Label = get_tree().root.get_node_or_null("GameScene/Control/On_Off")
-@onready var light_on_audio: AudioStreamPlayer3D = get_tree().root.get_node_or_null("GameScene/SoundEffects/LightOn")
-@onready var light_off_audio: AudioStreamPlayer3D = get_tree().root.get_node_or_null("GameScene/SoundEffects/LightOff")
+@onready var interact_label: Label = owner.get_node_or_null("Control/On_Off")
+@onready var light_on_audio: AudioStreamPlayer3D = owner.get_node_or_null("SoundEffects/LightOn")
+@onready var light_off_audio: AudioStreamPlayer3D = owner.get_node_or_null("SoundEffects/LightOff")
 
 var player_in_area: bool = false
 var alignment_progress: float = 0.0
@@ -38,20 +37,19 @@ func _ready():
 		var mod_color := interact_label.modulate
 		mod_color.a = 0.0
 		interact_label.modulate = mod_color
-	
+
 	# Mobile interaction hookup
-	if mobile_ui and mobile_ui.has_signal("interact_pressed"):
-		mobile_ui.interact_pressed.connect(_on_interact_pressed)
+	# Mobile input logic removed
 
 	# Find protagonist and get rayTarget
-	protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
+	protagonist = owner.get_node_or_null("Protagonist")
 	if protagonist:
 		ray_target = protagonist.get_node_or_null("Camera3D/RayTarget")
 
 	# Resolve controlled lights and cache defaults FIRST before modifying state
 	_resolve_controlled_lights()
 	_cache_light_defaults()
-	
+
 	# Cache transforms
 	if light_node:
 		initial_transform = light_node.global_transform
@@ -60,7 +58,7 @@ func _ready():
 		alignment_progress = 1.0 if is_on else 0.0
 		_apply_alignment(_target_angle())
 		set_process(false)
-	
+
 	# Set initial light state AFTER caching defaults
 	_set_lights_state(is_on)
 
@@ -88,17 +86,17 @@ func _physics_process(_delta: float) -> void:
 func _update_switch_detection() -> void:
 	var was_in_area = player_in_area
 	player_in_area = false
-	
+
 	if not ray_target:
 		return
-	
+
 	# Force raycast update to get latest collision
 	ray_target.force_raycast_update()
-	
+
 	# Check if rayTarget is colliding with this switch
 	if ray_target.is_colliding():
 		var collider = ray_target.get_collider()
-		
+
 		# Check if the raycast hit this switch or any of its descendants
 		var current_node = collider
 		while current_node:
@@ -106,13 +104,19 @@ func _update_switch_detection() -> void:
 				player_in_area = true
 				break
 			current_node = current_node.get_parent()
-	
+
 	# Update prompt visibility based on state change
 	if player_in_area and not was_in_area:
 		_show_interaction_prompt()
 	elif not player_in_area and was_in_area:
 		_hide_interaction_prompt()
-	
+
+	# Auto-sync light state if bulb requirement changes
+	if require_bulb and is_on:
+		if not _is_bulb_placed():
+			is_on = false
+			_set_lights_state(false)
+
 	# Also hide prompt if player starts holding an object while looking at switch
 	if player_in_area and _is_player_holding_object() and interact_label and interact_label.visible:
 		_hide_interaction_prompt()
@@ -122,15 +126,11 @@ func _input(event):
 		if player_in_area:
 			_on_interact()
 
-func _on_interact_pressed():
-	if player_in_area:
-		_on_interact()
-
 func _on_interact():
 	# Check if player is holding an object - if so, disable light interaction
 	if _is_player_holding_object():
 		return
-	
+
 	# Check if bulb is required and if one is placed at THIS switch's light
 	if require_bulb:
 		if not light_node:
@@ -138,7 +138,7 @@ func _on_interact():
 		var bulb_placed = _is_bulb_placed()
 		if not bulb_placed:
 			return
-	
+
 	is_on = !is_on
 	_set_lights_state(is_on)
 	set_process(true)
@@ -147,15 +147,15 @@ func _set_lights_state(state: bool):
 	# This switch controls only its assigned light_node
 	if not light_node or not is_instance_valid(light_node):
 		return
-	
+
 	var key = light_node.get_instance_id()
-	
+
 	if state:
 		# Turn ON: restore cached energy and make visible
 		if _light_default_energy.has(key):
 			light_node.light_energy = _light_default_energy[key]
 		light_node.visible = true
-		
+
 		# Play light on audio
 		if light_on_audio:
 			light_on_audio.play()
@@ -163,10 +163,15 @@ func _set_lights_state(state: bool):
 		# Turn OFF: set energy to 0 and hide
 		light_node.light_energy = 0.0
 		light_node.visible = false
-		
+
 		# Play light off audio
 		if light_off_audio:
 			light_off_audio.play()
+
+	# Sync bulb emission if one is placed
+	var bulb = _get_placed_bulb()
+	if bulb and bulb.has_method("_update_emission"):
+		bulb._update_emission(state)
 
 func _show_interaction_prompt():
 	if interact_label:
@@ -262,20 +267,70 @@ func _is_player_holding_object() -> bool:
 		return protagonist.is_holding_object
 	return false
 
-func _is_bulb_placed() -> bool:
-	## Check if a GrabbableObject (bulb) is placed at the light's position
+func _get_placed_bulb() -> GrabbableObject:
+	## Find the GrabbableObject (bulb) placed at the light's position
 	if not light_node:
-		return false
-	
+		return null
+
 	# Search the scene for any GrabbableObject that is placed correctly near this light
-	var scene_root = get_tree().root
-	var all_grabbables = scene_root.find_children("*", "GrabbableObject", true, false)
-	
+	var all_grabbables = get_tree().get_nodes_in_group("grabbable_objects")
+	if all_grabbables.is_empty():
+		all_grabbables = get_tree().root.find_children("*", "GrabbableObject", true, false)
+
 	for grabbable in all_grabbables:
 		if grabbable is GrabbableObject and grabbable.is_placed_correctly:
 			var distance = grabbable.global_position.distance_to(light_node.global_position)
-			
 			if distance <= bulb_detection_radius:
-				return true
-	
-	return false
+				return grabbable
+
+	return null
+
+func _is_bulb_placed() -> bool:
+	## Check if a GrabbableObject (bulb) is placed at the light's position
+	return _get_placed_bulb() != null
+
+# ============================================
+# SAVE/LOAD SYSTEM
+# ============================================
+
+func get_save_data() -> Dictionary:
+	"""Get comprehensive save data for this light switch"""
+	var data = {
+		"is_on": is_on,
+		"require_bulb": require_bulb,
+		"alignment_progress": alignment_progress
+	}
+
+	# Save light node state if available
+	if light_node and is_instance_valid(light_node):
+		data["light_energy"] = light_node.light_energy
+		data["light_visible"] = light_node.visible
+		data["light_transform"] = light_node.global_transform
+
+	return data
+
+func load_save_data(data: Dictionary) -> void:
+	"""Load comprehensive save data for this light switch"""
+	# Load switch state
+	if data.has("is_on"):
+		is_on = data["is_on"]
+	if data.has("require_bulb"):
+		require_bulb = data["require_bulb"]
+	if data.has("alignment_progress"):
+		alignment_progress = data["alignment_progress"]
+
+	# Restore light node state
+	if light_node and is_instance_valid(light_node):
+		if data.has("light_energy"):
+			light_node.light_energy = data["light_energy"]
+		if data.has("light_visible"):
+			light_node.visible = data["light_visible"]
+		if data.has("light_transform"):
+			light_node.global_transform = data["light_transform"]
+
+	# Apply the current state to lights
+	_set_lights_state(is_on)
+
+	# Apply alignment if needed
+	if light_node:
+		_apply_alignment(_target_angle())

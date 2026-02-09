@@ -5,9 +5,10 @@ class_name Apple
 @export var slice_sound: AudioStreamPlayer3D  # Sound to play when apple is sliced
 
 @onready var sliced_apple = get_node(sliced_apple_path) if sliced_apple_path else null
-@onready var protagonist = get_tree().root.get_node_or_null("GameScene/Protagonist")
+@onready var protagonist = owner.get_node_or_null("Protagonist")
+
 @onready var ray_target = protagonist.get_node("Camera3D/RayTarget") if protagonist else null
-@onready var interact_label = get_tree().root.get_node_or_null("GameScene/Control/Interact")
+@onready var interact_label = owner.get_node_or_null("Control/Interact")
 
 var player_in_area = false
 
@@ -17,10 +18,9 @@ func _physics_process(_delta: float) -> void:
 
 	# Handle interact input
 	if player_in_area and _is_player_holding_knife():
-		if Input.is_action_just_pressed("interact") or (protagonist and protagonist.mobile_interact_requested):
+		if Input.is_action_just_pressed("interact"):
 			_interact()
-			if protagonist:
-				protagonist.mobile_interact_requested = false
+			_hide_interact_prompt()
 
 func _update_apple_detection() -> void:
 	if not ray_target.is_colliding():
@@ -61,41 +61,45 @@ func _show_black_screen() -> void:
 	black_screen.color = Color(0, 0, 0, 1)  # Fully black
 	black_screen.size = get_viewport().get_visible_rect().size
 	black_screen.position = Vector2.ZERO
-	
+
 	# Add to Control node in GameScene
-	var control = get_tree().root.get_node_or_null("GameScene/Control")
+	var control = owner.get_node_or_null("Control")
 	if control:
 		control.add_child(black_screen)
-		print("Apple slice black screen created")
-		
-		# Fade out after 0.5 seconds
+
+			# Fade out after 0.5 seconds
 		var tween = create_tween()
 		tween.set_trans(Tween.TRANS_SINE)
 		tween.set_ease(Tween.EASE_IN)
 		tween.tween_property(black_screen, "modulate:a", 0.0, 0.5)
-		tween.finished.connect(func(): 
+		tween.finished.connect(func():
 			if black_screen:
 				black_screen.queue_free()
-				print("Apple slice black screen faded out")
+			# RE-ENABLE INPUTS after black screen fades
+			if protagonist:
+				protagonist.inputs_disabled = false
 		)
 	else:
 		push_error("Could not find GameScene/Control node for black screen")
 
 func _interact() -> void:
 	if player_in_area and _is_player_holding_knife():
+		# DISABLE INPUTS during apple slice sequence
+		if protagonist:
+			protagonist.inputs_disabled = true
+
 		# Hide apple, show sliced apple
 		visible = false
 		if sliced_apple:
 			sliced_apple.visible = true
-		
+
 		# IMMEDIATELY SHOW BLACK SCREEN
 		_show_black_screen()
-		
+
 		# PLAY SLICE SOUND
 		if slice_sound:
 			slice_sound.play()
-			print("Apple slice sound played")
-		
+
 		# Check if both apples are sliced
 		var sliced1 = get_node_or_null("../Plate/slicedApple")
 		var sliced2 = get_node_or_null("../Plate/slicedApple2")
@@ -103,9 +107,49 @@ func _interact() -> void:
 			# Enable knife placement
 			if protagonist and protagonist.grabbed_object:
 				protagonist.grabbed_object.has_placement_spot = true
-				var spot = get_tree().root.get_node_or_null("GameScene/ObjectPlace/KnifePlacement")
+				var spot = owner.get_node_or_null("ObjectPlace/KnifePlacement")
 				if spot:
 					protagonist.grabbed_object.placement_spot = spot
 					spot.show_highlight()
-		
+
 		_hide_interact_prompt()
+
+# ============================================
+# SAVE/LOAD SYSTEM
+# ============================================
+
+func get_save_data() -> Dictionary:
+	"""Get save data for apple state"""
+	var data = {
+		"visible": visible,
+		"position": global_position,
+		"rotation": global_rotation,
+		"collision_layer": collision_layer,
+		"collision_mask": collision_mask,
+		"player_in_area": player_in_area
+	}
+
+	# Save sliced apple visibility
+	if sliced_apple:
+		data["sliced_apple_visible"] = sliced_apple.visible
+
+	return data
+
+func load_save_data(data: Dictionary) -> void:
+	"""Load save data for apple state"""
+	if data.has("visible"):
+		visible = data["visible"]
+	if data.has("position"):
+		global_position = data["position"]
+	if data.has("rotation"):
+		global_rotation = data["rotation"]
+	if data.has("collision_layer"):
+		collision_layer = data["collision_layer"]
+	if data.has("collision_mask"):
+		collision_mask = data["collision_mask"]
+	if data.has("player_in_area"):
+		player_in_area = data["player_in_area"]
+
+	# Load sliced apple visibility
+	if sliced_apple and data.has("sliced_apple_visible"):
+		sliced_apple.visible = data["sliced_apple_visible"]

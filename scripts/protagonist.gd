@@ -32,22 +32,20 @@ extends CharacterBody3D
 # Animation
 @export_category("Animation")
 @export var animation_player_path: NodePath = NodePath("Model/AnimationPlayer")
-@onready var animation_player: AnimationPlayer = get_node(animation_player_path) if has_node(animation_player_path) else null
 
-# Nodes
-@onready var camera: Camera3D = $Camera3D
-@onready var ray_target: RayCast3D = $Camera3D/RayTarget
-@onready var grab_target: Node3D = $Camera3D/GrabTarget
-@onready var phone_target: Node3D = $Camera3D/PhoneTarget
-@onready var mobile_input = get_tree().root.get_node("GameScene/Control/MobileUI") if get_tree().root.has_node("GameScene/Control/MobileUI") else null
-@onready var take_drop_label: Label = get_tree().root.get_node_or_null("GameScene/Control/Take_Drop")
-@onready var nokia_phone: Node3D = get_tree().root.get_node_or_null("GameScene/Nokia_N95")
-@onready var task_manager: Node = get_tree().root.get_node_or_null("GameScene/TaskManager")
-@onready var walk_sound: AudioStreamPlayer3D = $Walk
-@onready var run_sound: AudioStreamPlayer3D = $Run
+# Nodes - Use safe initialization
+var camera: Camera3D
+var ray_target: RayCast3D
+var grab_target: Node3D
+var phone_target: Node3D
+var take_drop_label: Label
+var nokia_phone: Node3D
+var task_manager: Node
+var walk_sound: AudioStreamPlayer3D
+var run_sound: AudioStreamPlayer3D
+var animation_player: AnimationPlayer
 
-# Mobile input
-var mobile_direction: Vector2 = Vector2.ZERO
+
 
 # Camera variables
 var camera_rotation_x: float = 0.0  # Vertical rotation (pitch)
@@ -75,11 +73,15 @@ var camera_base_position: Vector3 = Vector3.ZERO
 # Grab system variables
 var grabbed_object: GrabbableObject = null
 var hovered_object: GrabbableObject = null
+var interaction_object: GrabbableObject = null  # Object in interaction mode (e.g., water dispenser)
 var is_holding_object: bool = false
-var can_grab: bool = false  # Controls whether raycast interaction is enabled
+var can_grab: bool = false:  # Controls whether raycast interaction is enabled
+	set(value):
+		can_grab = value
+		if ray_target:
+			ray_target.enabled = can_grab
 
-var is_mobile_platform: bool = OS.has_feature("mobile")
-var mobile_interact_requested: bool = false
+
 
 # Phone system
 var is_holding_phone: bool = false
@@ -93,80 +95,70 @@ var hotdog_hovered: bool = false
 var inputs_disabled: bool = false
 var allow_camera_while_disabled: bool = false
 
-# Mobile tap detection for grab system
-var mobile_tap_time: float = 0.0
-var mobile_tap_count: int = 0
-var mobile_double_tap_threshold: float = 0.3  # Time window for double tap
-var mobile_touch_start_pos: Vector2 = Vector2.ZERO
-var mobile_touch_moved: bool = false
-var mobile_drag_threshold: float = 20.0  # Pixels moved to consider it a drag
+
+
 
 # Animation states
 enum MovementState { IDLE, WALKING, SPRINTING, CROUCHING}
 var current_state: MovementState = MovementState.IDLE
 
 func _ready():
-	if OS.get_name() == "Android":
-		Engine.max_fps = 60
-	if is_mobile_platform:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	
+	# Initialize node references safely
+	_initialize_node_references()
+
+	# Validate critical nodes
+	if not camera:
+		push_error("Protagonist: Camera3D not found. Cannot initialize.")
+		return
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 	# Set up phone auto-close timer
 	phone_close_timer = Timer.new()
 	phone_close_timer.one_shot = true
 	phone_close_timer.timeout.connect(_on_phone_close_timeout)
 	add_child(phone_close_timer)
-	
+
 	# Capture initial camera transform (use height from scene, align forward)
 	var initial_camera_pos: Vector3 = camera.position
 	camera_base_position = Vector3(0.0, initial_camera_pos.y, abs(initial_camera_pos.z))
 	camera_yaw_offset = camera.rotation.y
-	
-	# Store base FOV (override for mobile)
-	base_fov = camera.fov
-	if is_mobile_platform:
-		base_fov = 70.0
-		camera.fov = base_fov
+
+	# Override FOV logic for mobile removed
 	target_fov = base_fov
-	
+
 	# Initialize camera rotation to face forward
 	camera_rotation_y = rotation.y
 	camera_rotation_x = camera.rotation.x
 	camera.rotation = Vector3(0.0, camera_yaw_offset, 0.0)
 	camera.position = camera_base_position
-	
+
 	# Connect mobile input if available
-	if mobile_input:
-		if mobile_input.has_signal("camera_drag") and not mobile_input.camera_drag.is_connected(_on_mobile_camera_drag):
-			mobile_input.camera_drag.connect(_on_mobile_camera_drag)
-		if mobile_input.has_signal("interact_pressed") and not mobile_input.interact_pressed.is_connected(_on_mobile_interact_pressed):
-			mobile_input.interact_pressed.connect(_on_mobile_interact_pressed)
-		if mobile_input.has_signal("phone_pressed") and not mobile_input.phone_pressed.is_connected(_on_mobile_phone_pressed):
-			mobile_input.phone_pressed.connect(_on_mobile_phone_pressed)
+	# Mobile input code removed
 	if take_drop_label:
 		take_drop_label.visible = false
-	
+
 	# Ensure phone references are valid for dedicated phone system
 	if not phone_target:
-		push_warning("PhoneTarget node not found under Camera3D")
+		push_warning("Protagonist: PhoneTarget node not found under Camera3D")
 	if not nokia_phone:
-		push_warning("Nokia_N95 node not found in scene")
+		push_warning("Protagonist: Nokia_N95 node not found in scene")
 	else:
 		nokia_phone.visible = false
-	
+
 	# Set up raycast for grab system
 	if ray_target:
 		ray_target.enabled = can_grab
 		ray_target.target_position = Vector3(0, 0, -grab_ray_distance)
-		ray_target.collision_mask = 1  # Adjust based on your layer setup
-	
+		ray_target.collision_mask = 3  # Detect layers 1 (Default) and 2 (Interactables)
+	else:
+		push_warning("Protagonist: RayTarget not found. Grab system will not work.")
+
 	if walk_sound:
 		walk_sound.stream.loop = true
 	if run_sound:
 		run_sound.stream.loop = true
-	
+
 	# Preload sounds to avoid delay
 	if walk_sound:
 		walk_sound.play()
@@ -194,33 +186,7 @@ func _input(event):
 		_apply_camera_yaw_constraints()
 	
 	# Mobile: Handle screen touches for object interaction
-	if is_mobile_platform:
-		if event is InputEventScreenTouch:
-			if event.pressed:
-				# Touch started - record position
-				if _is_tap_on_object(event.position):
-					mobile_touch_start_pos = event.position
-					mobile_touch_moved = false
-			else:
-				# Touch released - check if it was a tap (not a drag)
-				if _is_tap_on_object(event.position) and not mobile_touch_moved:
-					mobile_tap_count += 1
-					mobile_tap_time = 0.0
-					update_take_drop_prompt()
-					
-					if mobile_tap_count == 2:
-						# Double tap detected - place object
-						if is_holding_object:
-							release_object()
-						mobile_tap_count = 0
-						mobile_tap_time = 0.0
-						
-		elif event is InputEventScreenDrag:
-			# Track if touch moved (for camera drag)
-			if _is_tap_on_object(event.position):
-				var distance = event.position.distance_to(mobile_touch_start_pos)
-				if distance > mobile_drag_threshold:
-					mobile_touch_moved = true
+	# Mobile touch logic removed
 	
 	# Phone grab system (F1 key on desktop)
 	if event is InputEventKey and event.keycode == KEY_F1 and event.pressed:
@@ -231,20 +197,17 @@ func _input(event):
 		hotdog_interaction.emit()
 		return
 	
+	# Interaction mode objects (E key on desktop) - e.g., water dispenser "E to Drink"
+	if event is InputEventKey and event.keycode == KEY_E and event.pressed and interaction_object:
+		interaction_object.trigger_interaction()
+		return
+	
 	# Toggle mouse capture
 	if Input.is_action_just_pressed("ui_cancel"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _on_mobile_camera_drag(relative: Vector2):
-	# Handle camera movement on mobile devices
-	camera_rotation_y -= relative.x * mouse_sensitivity
-	camera_rotation_x -= relative.y * mouse_sensitivity
-	# Clamp vertical rotation
-	camera_rotation_x = clamp(camera_rotation_x, deg_to_rad(-85), deg_to_rad(85))
-	_apply_camera_yaw_constraints()
 
 func _apply_camera_yaw_constraints() -> void:
 	if is_in_bed:
@@ -256,30 +219,7 @@ func _apply_camera_yaw_constraints() -> void:
 		delta = clamp(delta, -BED_YAW_HALF_RANGE, BED_YAW_HALF_RANGE)
 		camera_rotation_y = chair_yaw_center + delta
 
-func _on_mobile_interact_pressed() -> void:
-	# Receive interact button presses from mobile UI (for doors, switches, etc)
-	# NOT used for object grabbing anymore
-	mobile_interact_requested = true
-
-func _on_mobile_phone_pressed() -> void:
-	# Handle phone button press from mobile UI
-	toggle_phone()
-
-func _is_tap_on_object(tap_position: Vector2) -> bool:
-	# Check if tap is in center area (not on UI elements)
-	# Exclude joystick area (left side) and buttons (right side edges)
-	var viewport_size := get_viewport().get_visible_rect().size
-	
-	# Joystick is on left side (roughly 20% of screen width)
-	if tap_position.x < viewport_size.x * 0.2:
-		return false
-	
-	# Sprint/interact buttons are on right edge (roughly 15% of screen width)
-	if tap_position.x > viewport_size.x * 0.85:
-		return false
-	
-	# Center area is for object interaction
-	return true
+# Mobile variables removed
 
 func _physics_process(delta):
 	handle_movement_input()
@@ -308,10 +248,11 @@ func handle_movement_input() -> void:
 	input_direction = Vector3.ZERO
 	
 	# Use mobile input if available, otherwise fall back to keyboard
-	var move_forward = mobile_direction.y < -0.1 or Input.is_action_pressed("ui_up")
-	var move_backward = mobile_direction.y > 0.1 or Input.is_action_pressed("ui_down")
-	var strafe_left = mobile_direction.x < -0.1 or Input.is_action_pressed("ui_left")
-	var strafe_right = mobile_direction.x > 0.1 or Input.is_action_pressed("ui_right")
+	# Use PC input
+	var move_forward = Input.is_action_pressed("ui_up")
+	var move_backward = Input.is_action_pressed("ui_down")
+	var strafe_left = Input.is_action_pressed("ui_left")
+	var strafe_right = Input.is_action_pressed("ui_right")
 	
 	# Build direction based on camera's forward/right vectors
 	var camera_basis = Transform3D(Basis(), Vector3.ZERO).rotated(Vector3.UP, rotation.y)
@@ -482,9 +423,9 @@ func update_camera(delta: float) -> void:
 	
 	# Camera tilt when strafing (adds realism)
 	var strafe_input = 0.0
-	if Input.is_action_pressed("ui_left") or mobile_direction.x < -0.1:
+	if Input.is_action_pressed("ui_left"):
 		strafe_input = -1.0
-	elif Input.is_action_pressed("ui_right") or mobile_direction.x > 0.1:
+	elif Input.is_action_pressed("ui_right"):
 		strafe_input = 1.0
 	
 	var target_tilt = strafe_input * camera_tilt_amount
@@ -503,21 +444,10 @@ func update_grab_system(delta: float) -> void:
 	# Update raycast
 	ray_target.force_raycast_update()
 
-	# Update mobile tap timer
-	if is_mobile_platform and mobile_tap_count > 0:
-		mobile_tap_time += delta
-		if mobile_tap_time > mobile_double_tap_threshold:
-			# Single tap detected (timeout)
-			if mobile_tap_count == 1 and not is_holding_object:
-				# Single tap to grab
-				if hovered_object:
-					grab_object(hovered_object)
-			mobile_tap_count = 0
-			mobile_tap_time = 0.0
-			update_take_drop_prompt()
+	# Mobile tap logic removed
 
 	# PC input only - left click for grab/release
-	var grab_pressed := Input.is_action_just_pressed("grab") if not is_mobile_platform else false
+	var grab_pressed := Input.is_action_just_pressed("grab")
 
 	if is_holding_object and grabbed_object:
 		# Update held object position
@@ -551,8 +481,7 @@ func set_bed_state(in_bed: bool) -> void:
 		velocity = Vector3.ZERO
 		hovered_object = null
 		hotdog_hovered = false  # Reset hotdog interaction
-		mobile_tap_count = 0
-		mobile_tap_time = 0.0
+		hotdog_hovered = false  # Reset hotdog interaction
 		if take_drop_label:
 			take_drop_label.visible = false
 		# Stop walk/run audio and play idle animation
@@ -581,8 +510,7 @@ func set_chair_state(in_chair: bool) -> void:
 		velocity = Vector3.ZERO
 		hovered_object = null
 		hotdog_hovered = false  # Reset hotdog interaction
-		mobile_tap_count = 0
-		mobile_tap_time = 0.0
+		hotdog_hovered = false  # Reset hotdog interaction
 		if take_drop_label:
 			take_drop_label.visible = false
 		# Stop walk/run audio
@@ -602,7 +530,9 @@ func set_chair_state(in_chair: bool) -> void:
 
 func detect_grabbable_objects() -> void:
 	var previous_hovered = hovered_object
+	var _previous_interaction = interaction_object
 	hovered_object = null
+	interaction_object = null
 	
 	# Reset hotdog hovered flag
 	hotdog_hovered = false
@@ -616,7 +546,11 @@ func detect_grabbable_objects() -> void:
 		# Check if it's a grabbable object
 		elif collider is GrabbableObject:
 			var grabbable = collider as GrabbableObject
-			if grabbable.can_be_grabbed():
+			
+			# Check if object is in interaction mode (e.g., water dispenser "E to Drink")
+			if grabbable.is_in_interaction_mode:
+				interaction_object = grabbable
+			elif grabbable.can_be_grabbed():
 				hovered_object = grabbable
 				if hovered_object != previous_hovered:
 					hovered_object.show_highlight()
@@ -650,7 +584,7 @@ func update_take_drop_prompt() -> void:
 	if not take_drop_label:
 		return
 
-	var should_show := hovered_object != null or is_holding_object or hotdog_hovered
+	var should_show := hovered_object != null or is_holding_object or hotdog_hovered or interaction_object != null
 	take_drop_label.visible = should_show
 
 	if not should_show:
@@ -660,6 +594,9 @@ func update_take_drop_prompt() -> void:
 		take_drop_label.text = "Drop"
 	elif hotdog_hovered:
 		take_drop_label.text = "Eat"
+	elif interaction_object:
+		# Show custom interaction label (e.g., "E to Drink")
+		take_drop_label.text = interaction_object.interaction_label_text
 	else:
 		take_drop_label.text = "Take"
 
@@ -708,7 +645,7 @@ func release_object() -> void:
 func toggle_phone() -> void:
 	if not nokia_phone:
 		return
-	
+
 	# Allow closing phone even if task is no longer active
 	if is_holding_phone:
 		is_holding_phone = false
@@ -720,6 +657,41 @@ func toggle_phone() -> void:
 	# Only allow opening when "Take Phone" task is active (task index 3)
 	if not task_manager or task_manager.current_task_index != 3:
 		return
+
+# ============================================
+# NODE INITIALIZATION
+# ============================================
+
+func _initialize_node_references() -> void:
+	"""Initialize all node references safely with null checks"""
+	camera = get_node_or_null("Camera3D")
+	ray_target = get_node_or_null("Camera3D/RayTarget")
+	grab_target = get_node_or_null("Camera3D/GrabTarget")
+	phone_target = get_node_or_null("Camera3D/PhoneTarget")
+	walk_sound = get_node_or_null("Walk")
+	run_sound = get_node_or_null("Run")
+
+	# Owner-relative nodes (may not exist in all scenes)
+	if owner:
+		take_drop_label = owner.get_node_or_null("Control/Take_Drop")
+		nokia_phone = owner.get_node_or_null("Nokia_N95")
+		task_manager = owner.get_node_or_null("TaskManager")
+
+	# Animation player (optional)
+	if has_node(animation_player_path):
+		animation_player = get_node(animation_player_path)
+	else:
+		animation_player = null
+
+	# Log warnings for missing optional nodes
+	if not take_drop_label:
+		push_warning("Protagonist: Take_Drop label not found")
+	if not nokia_phone:
+		push_warning("Protagonist: Nokia_N95 not found")
+	if not task_manager:
+		push_warning("Protagonist: TaskManager not found")
+	if not animation_player:
+		push_warning("Protagonist: AnimationPlayer not found at %s" % animation_player_path)
 
 	is_holding_phone = true
 	nokia_phone.visible = true
